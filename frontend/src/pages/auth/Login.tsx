@@ -8,22 +8,25 @@ import { getRoleHomePath } from '../../utils/helpers';
 const DEMO_ACCOUNTS = [
   {
     role: 'Citizen Portal',
-    name: 'Aarav Sharma',
-    email: 'citizen@jansahayak.gov.in',
+    name: 'Citizen 1',
+    email: 'citizen1@jansahayak.com',
+    password: 'citizen1',
     icon: 'bi-person-badge',
     badge: 'bg-primary-subtle text-primary',
   },
   {
     role: 'Officer Workbench',
-    name: 'Rajeshwar Verma',
-    email: 'officer@jansahayak.gov.in',
+    name: 'Officer 1',
+    email: 'officer1@jansahayak.com',
+    password: 'officer1',
     icon: 'bi-shield-check',
     badge: 'bg-success-subtle text-success',
   },
   {
     role: 'Admin Console',
-    name: 'Dr. Kavita Nair',
-    email: 'admin@jansahayak.gov.in',
+    name: 'Admin',
+    email: 'admin@jansahayak.com',
+    password: 'admin123',
     icon: 'bi-gear-wide-connected',
     badge: 'bg-warning-subtle text-warning-emphasis',
   },
@@ -114,7 +117,7 @@ export function Login() {
             <div className="col-lg-6 p-4 p-lg-5 bg-white">
               <h2 className="h4 fw-bold mb-1">Sign In to Portal</h2>
               <p className="text-muted small mb-4">
-                Enter your registered credentials or choose a demo role to explore.
+                Enter your registered credentials to access the portal.
               </p>
 
               {error && (
@@ -171,9 +174,10 @@ export function Login() {
                 </Link>
               </div>
 
+              {import.meta.env.VITE_ENABLE_DEMO_ACCOUNTS === 'true' && (
               <div className="border-top pt-3">
                 <div className="text-uppercase fw-bold text-muted mb-2" style={{ fontSize: '0.72rem' }}>
-                  Quick Demo Access (1-Click Sign In)
+                  Quick Sign-In (Local Demo)
                 </div>
                 <div className="d-flex flex-column gap-2">
                   {DEMO_ACCOUNTS.map((acc) => (
@@ -181,7 +185,7 @@ export function Login() {
                       key={acc.email}
                       type="button"
                       disabled={loading}
-                      onClick={() => void executeLogin(acc.email, 'demo1234')}
+                      onClick={() => void executeLogin(acc.email, acc.password)}
                       className="btn btn-light border text-start d-flex align-items-center justify-content-between py-2 px-3"
                     >
                       <span className="d-flex align-items-center gap-2">
@@ -198,6 +202,7 @@ export function Login() {
                   ))}
                 </div>
               </div>
+              )}
             </div>
           </div>
         </div>
