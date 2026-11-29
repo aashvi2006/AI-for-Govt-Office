@@ -1,35 +1,22 @@
-# JanSahayak AI — Docker development stack
+# Docker development setup (SQLite)
+Start Docker Desktop in Linux container mode. Keep the root .env; set JWT_SECRET, ADMIN_EMAIL (a valid email such as admin@jansahayak.com) and ADMIN_PASSWORD. Gemini is optional. POSTGRES_PASSWORD and old DATABASE_URL values in the root .env are unused by Compose. Do not commit secrets.
 
-## Prerequisite
-Install Docker Desktop and ensure its engine is running.
+From the project root:
 
-## Start
-1. Extract this project folder.
-2. In the project root, copy `.env.example` to `.env` and edit secrets (optional for local demo).
-3. Run: `docker compose up --build`
+    docker compose up --build -d --remove-orphans
+    docker compose ps -a
 
-Open:
-- Frontend: http://localhost:5173
-- API: http://localhost:8000
-- Swagger: http://localhost:8000/docs
+Subsequent starts: docker compose up --build -d
+Frontend: http://localhost:5173; API: http://localhost:8000/docs.
+Admin and demo services are initialized automatically; existing admin passwords are unchanged. SQLite is created at backend/data/jansahayak.db (container /app/data/jansahayak.db). Backend and worker share this directory. Foreign keys and a 30-second busy timeout are enabled; rollback journal is used for Windows bind mounts. Stop containers before copying the database for backup. Do not edit the file while the application is running.
 
-The backend Docker image creates a Python virtual environment at `/opt/venv` during image build and installs dependencies into it. No host Python installation or host venv is required.
+Old PostgreSQL records are not migrated. The old volume is not deleted by this update. Existing uploads_data is retained, but old uploads are not linked to new records. Do not run docker compose down -v unless intentionally deleting volumes.
 
-## Seed demo data
-In another terminal, run from the project root:
-`docker compose exec backend python -m scripts.seed_demo`
+Runtime dependencies remain in /app/.venv and /app/node_modules inside images. Optional Linux dependency snapshots:
 
-## Create admin
-PowerShell:
-`$env:ADMIN_EMAIL='admin@jansahayak.local'; $env:ADMIN_PASSWORD='ReplaceWithStrongPassword'; docker compose exec backend python -m scripts.create_admin`
+    docker compose --profile export-deps run --rm export-python
+    docker compose --profile export-deps run --rm export-node
 
-## Stop
-`docker compose down`
+These are not native Windows environments and may fail on Windows symlinks.
 
-Stop and delete the database volume (destructive, removes persisted DB data):
-`docker compose down -v`
-
-## Notes
-- This is a development setup. Do not use real sensitive documents or production credentials.
-- Frontend runs Vite development server in container, not a production build.
-- Backend currently runs verification synchronously; Celery scaffold is not wired into application verification yet.
+Troubleshoot: docker compose logs --tail=100 backend worker frontend. Stop: docker compose down. Verification is synchronous; Celery remains a placeholder. English OCR is local; Gemini requires internet and an API key. Local development only; SQLite has limited concurrent writes.
