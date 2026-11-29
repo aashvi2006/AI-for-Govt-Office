@@ -11,7 +11,7 @@ export const USER_STORAGE_KEY = 'jansahayak_current_user';
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 8000,
+  timeout: 300000,
   headers: {
     'Content-Type': 'application/json',
   },

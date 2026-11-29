@@ -1,60 +1,132 @@
 services:
-  db:
-    image: postgres:16-alpine
-    container_name: jansahayak-db
-    restart: unless-stopped
-    environment:
-      POSTGRES_DB: jansahayak
-      POSTGRES_USER: jansahayak
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jansahayak_dev_password}
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U jansahayak -d jansahayak"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
   redis:
     image: redis:7-alpine
-    container_name: jansahayak-redis
     restart: unless-stopped
-
+    healthcheck:
+      test:
+      - CMD
+      - redis-cli
+      - ping
+      interval: 5s
+      timeout: 3s
+      retries: 10
   backend:
     build: ./backend
-    container_name: jansahayak-backend
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql+psycopg://jansahayak:${POSTGRES_PASSWORD:-jansahayak_dev_password}@db:5432/jansahayak
+      DATABASE_URL: sqlite:////app/data/jansahayak.db
       JWT_SECRET: ${JWT_SECRET:-development-secret-change-me}
       JWT_EXPIRE_MINUTES: 1440
-      CORS_ORIGINS: http://localhost:5173
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
       UPLOAD_DIR: uploads
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
       REDIS_URL: redis://redis:6379/0
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@jansahayak.com}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in root .env}
     volumes:
-      - uploads_data:/app/uploads
+    - uploads_data:/app/uploads
+    - ./backend/data:/app/data
     ports:
-      - "8000:8000"
+    - 127.0.0.1:8000:8000
     depends_on:
-      db:
-        condition: service_healthy
       redis:
-        condition: service_started
-
+        condition: service_healthy
+    command:
+    - sh
+    - -ec
+    - python -m scripts.seed_demo; python -m scripts.create_admin; exec uvicorn app.main:app
+      --host 0.0.0.0 --port 8000
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health',
+        timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    image: jansahayak-local-backend:dev
   frontend:
     build: ./frontend
-    container_name: jansahayak-frontend
     restart: unless-stopped
     environment:
-      VITE_API_BASE_URL: http://localhost:8000/api
-      VITE_USE_MOCK: "false"
+      VITE_API_BASE_URL: /api
+      API_PROXY_TARGET: http://backend:8000
+      VITE_USE_MOCK: 'false'
     ports:
-      - "5173:5173"
+    - 127.0.0.1:5173:5173
     depends_on:
-      - backend
-
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - node
+      - -e
+      - fetch('http://127.0.0.1:5173/').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    image: jansahayak-local-frontend:dev
+  worker:
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: sqlite:////app/data/jansahayak.db
+      JWT_SECRET: ${JWT_SECRET:-development-secret-change-me}
+      JWT_EXPIRE_MINUTES: 1440
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      UPLOAD_DIR: uploads
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      REDIS_URL: redis://redis:6379/0
+    command:
+    - celery
+    - -A
+    - app.workers.tasks:celery_app
+    - worker
+    - --loglevel=INFO
+    - --concurrency=1
+    volumes:
+    - uploads_data:/app/uploads
+    - ./backend/data:/app/data
+    depends_on:
+      backend:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    image: jansahayak-local-backend:dev
+    pull_policy: never
+  export-python:
+    profiles:
+    - export-deps
+    image: jansahayak-local-backend:dev
+    pull_policy: never
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+    - ./backend/.venv:/export
+    command:
+    - sh
+    - -ec
+    - cp -a /app/.venv/. /export/
+  export-node:
+    profiles:
+    - export-deps
+    image: jansahayak-local-frontend:dev
+    pull_policy: never
+    depends_on:
+      frontend:
+        condition: service_healthy
+    volumes:
+    - ./frontend/node_modules:/export
+    command:
+    - sh
+    - -ec
+    - cp -a /app/node_modules/. /export/
 volumes:
-  postgres_data:
-  uploads_data:
+  uploads_data: null
