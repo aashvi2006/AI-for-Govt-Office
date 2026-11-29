@@ -22,8 +22,7 @@ services:
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
       REDIS_URL: redis://redis:6379/0
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@jansahayak.com}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in root .env}
+      ENABLE_DEMO_ACCOUNTS: ${ENABLE_DEMO_ACCOUNTS:-true}
     volumes:
     - uploads_data:/app/uploads
     - ./backend/data:/app/data
@@ -56,6 +55,7 @@ services:
       VITE_API_BASE_URL: /api
       API_PROXY_TARGET: http://backend:8000
       VITE_USE_MOCK: 'false'
+      VITE_ENABLE_DEMO_ACCOUNTS: ${ENABLE_DEMO_ACCOUNTS:-true}
     ports:
     - 127.0.0.1:5173:5173
     depends_on:

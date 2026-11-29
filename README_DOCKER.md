@@ -20,3 +20,14 @@ Runtime dependencies remain in /app/.venv and /app/node_modules inside images. O
 These are not native Windows environments and may fail on Windows symlinks.
 
 Troubleshoot: docker compose logs --tail=100 backend worker frontend. Stop: docker compose down. Verification is synchronous; Celery remains a placeholder. English OCR is local; Gemini requires internet and an API key. Local development only; SQLite has limited concurrent writes.
+
+### Local quick sign-in
+
+Compose enables `ENABLE_DEMO_ACCOUNTS=true` by default. On startup the three
+fixed demo accounts are seeded using real password hashes: admin@jansahayak.com
+(admin123), citizen1@jansahayak.com (citizen1), officer1@jansahayak.com (officer1).
+Existing matching active accounts have their passwords synchronized; conflicting
+roles or inactive accounts stop initialization. Old accounts are not deleted.
+These public credentials are for local demos only. Disabling the flag hides quick
+sign-in and stops seeding, but does not remove previously created accounts.
+Use a separate database without demo accounts for production.
