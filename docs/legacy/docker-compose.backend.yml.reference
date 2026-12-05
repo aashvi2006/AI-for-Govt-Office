@@ -1,0 +1,3 @@
+# Compatibility entry point; use docker compose up --build for the full stack.
+include:
+  - docker-compose.yml

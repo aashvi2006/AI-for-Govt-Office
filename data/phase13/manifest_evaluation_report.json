@@ -1,0 +1,40 @@
+{
+  "dataset_size": 28,
+  "category_counts": {
+    "clean_readable": 8,
+    "missing_fields": 4,
+    "poor_quality": 4,
+    "ocr_challenges": 4,
+    "cross_document_differences": 5,
+    "invalid_unsupported_inputs": 3
+  },
+  "field_extraction": {
+    "total_fields": 2,
+    "correct_fields": 2,
+    "accuracy": 1.0,
+    "field_results": [
+      {
+        "field": "name",
+        "match": true
+      },
+      {
+        "field": "document_number",
+        "match": true
+      }
+    ]
+  },
+  "missing_field_detection": {
+    "total": 28,
+    "tp": 4,
+    "fp": 0,
+    "tn": 24,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "accuracy": 1.0
+  },
+  "evaluation_note": "Synthetic manifest evaluation only; not a live OCR/Gemini benchmark.",
+  "dataset_name": "JanSahayak Phase 13 synthetic validation manifest",
+  "dataset_version": "1.0",
+  "manifest_validation": "Scenario manifest consistency evaluation"
+}

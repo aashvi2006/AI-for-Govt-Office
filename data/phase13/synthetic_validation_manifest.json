@@ -1,0 +1,480 @@
+{
+  "dataset_name": "JanSahayak Phase 13 synthetic validation manifest",
+  "dataset_version": "1.0",
+  "total_cases": 28,
+  "disclaimer": "Manifest scenarios and synthetic annotations only. These are not OCR/provider benchmark measurements and contain no real citizen data.",
+  "cases": [
+    {
+      "case_id": "SYN-001",
+      "category": "clean_readable",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "clean_readable scenario 1",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "clean_readable"
+      },
+      "expected_fields": {
+        "name": "Synthetic Citizen 1",
+        "document_number": "SYNTH-0001"
+      },
+      "predicted_fields": {
+        "name": "Synthetic Citizen 1",
+        "document_number": "SYNTH-0001"
+      },
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-002",
+      "category": "clean_readable",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "clean_readable scenario 2",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "clean_readable"
+      },
+      "expected_fields": {
+        "name": "Synthetic Citizen 2",
+        "document_number": "SYNTH-0002"
+      },
+      "predicted_fields": {
+        "name": "Synthetic Citizen 2",
+        "document_number": "SYNTH-0002"
+      },
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-003",
+      "category": "clean_readable",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "clean_readable scenario 3",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "clean_readable"
+      },
+      "expected_fields": {
+        "name": "Synthetic Citizen 3",
+        "document_number": "SYNTH-0003"
+      },
+      "predicted_fields": {
+        "name": "Synthetic Citizen 3",
+        "document_number": "SYNTH-0003"
+      },
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-004",
+      "category": "clean_readable",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "clean_readable scenario 4",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "clean_readable"
+      },
+      "expected_fields": {
+        "name": "Synthetic Citizen 4",
+        "document_number": "SYNTH-0004"
+      },
+      "predicted_fields": {
+        "name": "Synthetic Citizen 4",
+        "document_number": "SYNTH-0004"
+      },
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-005",
+      "category": "clean_readable",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "clean_readable scenario 5",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "clean_readable"
+      },
+      "expected_fields": {
+        "name": "Synthetic Citizen 5",
+        "document_number": "SYNTH-0005"
+      },
+      "predicted_fields": {
+        "name": "Synthetic Citizen 5",
+        "document_number": "SYNTH-0005"
+      },
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-006",
+      "category": "clean_readable",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "clean_readable scenario 6",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "clean_readable"
+      },
+      "expected_fields": {
+        "name": "Synthetic Citizen 6",
+        "document_number": "SYNTH-0006"
+      },
+      "predicted_fields": {
+        "name": "Synthetic Citizen 6",
+        "document_number": "SYNTH-0006"
+      },
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-007",
+      "category": "clean_readable",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "clean_readable scenario 7",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "clean_readable"
+      },
+      "expected_fields": {
+        "name": "Synthetic Citizen 7",
+        "document_number": "SYNTH-0007"
+      },
+      "predicted_fields": {
+        "name": "Synthetic Citizen 7",
+        "document_number": "SYNTH-0007"
+      },
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-008",
+      "category": "clean_readable",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "clean_readable scenario 8",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "clean_readable"
+      },
+      "expected_fields": {
+        "name": "Synthetic Citizen 8",
+        "document_number": "SYNTH-0008"
+      },
+      "predicted_fields": {
+        "name": "Synthetic Citizen 8",
+        "document_number": "SYNTH-0008"
+      },
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-009",
+      "category": "missing_fields",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "missing_fields scenario 1",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "missing_fields"
+      },
+      "expected_fields": {
+        "name": "Synthetic Citizen 9"
+      },
+      "predicted_fields": {
+        "name": "Synthetic Citizen 9"
+      },
+      "expected_missing_field_flag": true,
+      "predicted_missing_field_flag": true
+    },
+    {
+      "case_id": "SYN-010",
+      "category": "missing_fields",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "missing_fields scenario 2",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "missing_fields"
+      },
+      "expected_fields": {
+        "name": "Synthetic Citizen 10"
+      },
+      "predicted_fields": {
+        "name": "Synthetic Citizen 10"
+      },
+      "expected_missing_field_flag": true,
+      "predicted_missing_field_flag": true
+    },
+    {
+      "case_id": "SYN-011",
+      "category": "missing_fields",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "missing_fields scenario 3",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "missing_fields"
+      },
+      "expected_fields": {
+        "name": "Synthetic Citizen 11"
+      },
+      "predicted_fields": {
+        "name": "Synthetic Citizen 11"
+      },
+      "expected_missing_field_flag": true,
+      "predicted_missing_field_flag": true
+    },
+    {
+      "case_id": "SYN-012",
+      "category": "missing_fields",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "missing_fields scenario 4",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "missing_fields"
+      },
+      "expected_fields": {
+        "name": "Synthetic Citizen 12"
+      },
+      "predicted_fields": {
+        "name": "Synthetic Citizen 12"
+      },
+      "expected_missing_field_flag": true,
+      "predicted_missing_field_flag": true
+    },
+    {
+      "case_id": "SYN-013",
+      "category": "poor_quality",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "poor_quality scenario 1",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "poor_quality",
+        "expected_outcome": "manual_review_quality_warning"
+      },
+      "expected_fields": {},
+      "predicted_fields": {},
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-014",
+      "category": "poor_quality",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "poor_quality scenario 2",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "poor_quality",
+        "expected_outcome": "manual_review_quality_warning"
+      },
+      "expected_fields": {},
+      "predicted_fields": {},
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-015",
+      "category": "poor_quality",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "poor_quality scenario 3",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "poor_quality",
+        "expected_outcome": "manual_review_quality_warning"
+      },
+      "expected_fields": {},
+      "predicted_fields": {},
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-016",
+      "category": "poor_quality",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "poor_quality scenario 4",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "poor_quality",
+        "expected_outcome": "manual_review_quality_warning"
+      },
+      "expected_fields": {},
+      "predicted_fields": {},
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-017",
+      "category": "ocr_challenges",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "ocr_challenges scenario 1",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "ocr_challenges",
+        "expected_outcome": "ocr_quality_flag_or_safe_failure"
+      },
+      "expected_fields": {},
+      "predicted_fields": {},
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-018",
+      "category": "ocr_challenges",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "ocr_challenges scenario 2",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "ocr_challenges",
+        "expected_outcome": "ocr_quality_flag_or_safe_failure"
+      },
+      "expected_fields": {},
+      "predicted_fields": {},
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-019",
+      "category": "ocr_challenges",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "ocr_challenges scenario 3",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "ocr_challenges",
+        "expected_outcome": "ocr_quality_flag_or_safe_failure"
+      },
+      "expected_fields": {},
+      "predicted_fields": {},
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-020",
+      "category": "ocr_challenges",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "ocr_challenges scenario 4",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "ocr_challenges",
+        "expected_outcome": "ocr_quality_flag_or_safe_failure"
+      },
+      "expected_fields": {},
+      "predicted_fields": {},
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-021",
+      "category": "cross_document_differences",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "cross_document_differences scenario 1",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "cross_document_differences",
+        "expected_outcome": "discrepancy_finding_without_fraud_claim"
+      },
+      "expected_fields": {},
+      "predicted_fields": {},
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-022",
+      "category": "cross_document_differences",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "cross_document_differences scenario 2",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "cross_document_differences",
+        "expected_outcome": "discrepancy_finding_without_fraud_claim"
+      },
+      "expected_fields": {},
+      "predicted_fields": {},
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-023",
+      "category": "cross_document_differences",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "cross_document_differences scenario 3",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "cross_document_differences",
+        "expected_outcome": "discrepancy_finding_without_fraud_claim"
+      },
+      "expected_fields": {},
+      "predicted_fields": {},
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-024",
+      "category": "cross_document_differences",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "cross_document_differences scenario 4",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "cross_document_differences",
+        "expected_outcome": "discrepancy_finding_without_fraud_claim"
+      },
+      "expected_fields": {},
+      "predicted_fields": {},
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-025",
+      "category": "cross_document_differences",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "cross_document_differences scenario 5",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "cross_document_differences",
+        "expected_outcome": "discrepancy_finding_without_fraud_claim"
+      },
+      "expected_fields": {},
+      "predicted_fields": {},
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-026",
+      "category": "invalid_unsupported_inputs",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "invalid_unsupported_inputs scenario 1",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "invalid_unsupported_inputs",
+        "expected_outcome": "reject_or_safe_failure"
+      },
+      "expected_fields": {},
+      "predicted_fields": {},
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-027",
+      "category": "invalid_unsupported_inputs",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "invalid_unsupported_inputs scenario 2",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "invalid_unsupported_inputs",
+        "expected_outcome": "reject_or_safe_failure"
+      },
+      "expected_fields": {},
+      "predicted_fields": {},
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    },
+    {
+      "case_id": "SYN-028",
+      "category": "invalid_unsupported_inputs",
+      "synthetic_only": true,
+      "marked_synthetic": true,
+      "condition": "invalid_unsupported_inputs scenario 3",
+      "ground_truth_annotation": {
+        "scenario_expected_behavior": "invalid_unsupported_inputs",
+        "expected_outcome": "reject_or_safe_failure"
+      },
+      "expected_fields": {},
+      "predicted_fields": {},
+      "expected_missing_field_flag": false,
+      "predicted_missing_field_flag": false
+    }
+  ]
+}

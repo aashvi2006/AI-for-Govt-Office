@@ -1,0 +1,116 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test:
+      - CMD
+      - redis-cli
+      - ping
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+    - redis_data:/data
+    command:
+    - redis-server
+    - --appendonly
+    - 'yes'
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: sqlite:////app/data/jansahayak.db
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      JWT_EXPIRE_MINUTES: 1440
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      UPLOAD_DIR: uploads
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      DOCUMENT_CERTIFICATE_REGEX: ${DOCUMENT_CERTIFICATE_REGEX:-}
+      REDIS_URL: redis://redis:6379/0
+      ENABLE_DEMO_ACCOUNTS: ${ENABLE_DEMO_ACCOUNTS:-false}
+    volumes:
+    - uploads_data:/app/uploads
+    - database_data:/app/data
+    ports:
+    - 127.0.0.1:8000:8000
+    depends_on:
+      redis:
+        condition: service_healthy
+    command:
+    - sh
+    - -ec
+    - if [ "$ENABLE_DEMO_ACCOUNTS" = true ]; then python -m scripts.seed_demo; python
+      -m scripts.create_admin; fi; exec uvicorn app.main:app --host 0.0.0.0 --port
+      8000
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health',
+        timeout=3)
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+    image: jansahayak-local-backend:dev
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_ENABLE_DEMO_ACCOUNTS: ${ENABLE_DEMO_ACCOUNTS:-false}
+    restart: unless-stopped
+    ports:
+    - ${BIND_ADDRESS:-127.0.0.1}:5173:5173
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test:
+      - CMD
+      - wget
+      - -q
+      - -O
+      - /dev/null
+      - http://127.0.0.1:5173/
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    image: jansahayak-local-frontend:dev
+  worker:
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: sqlite:////app/data/jansahayak.db
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      JWT_EXPIRE_MINUTES: 1440
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      UPLOAD_DIR: uploads
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+      DOCUMENT_CERTIFICATE_REGEX: ${DOCUMENT_CERTIFICATE_REGEX:-}
+      REDIS_URL: redis://redis:6379/0
+      ENABLE_DEMO_ACCOUNTS: ${ENABLE_DEMO_ACCOUNTS:-false}
+    command:
+    - celery
+    - -A
+    - app.workers.tasks:celery_app
+    - worker
+    - --loglevel=INFO
+    - --concurrency=1
+    volumes:
+    - uploads_data:/app/uploads
+    - database_data:/app/data
+    depends_on:
+      backend:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    image: jansahayak-local-backend:dev
+    pull_policy: never
+volumes:
+  uploads_data: null
+  database_data: null
+  redis_data: null

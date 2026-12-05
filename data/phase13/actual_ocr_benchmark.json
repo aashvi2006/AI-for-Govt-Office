@@ -1,0 +1,408 @@
+{
+  "dataset_size": 28,
+  "valid_documents": 25,
+  "ocr_completed": 23,
+  "classification_correct": 21,
+  "exact_name_present": 20,
+  "invalid_rejected": 3,
+  "mean_ocr_and_classification_ms": 360.81,
+  "scope": "Actual local OCR and heuristic classification only; no Gemini, end-to-end verification or cross-document precision/recall measured. All valid samples use income certificate layout.",
+  "cases": [
+    {
+      "file": "01.png",
+      "category": "clean",
+      "ground_truth": {
+        "name": "Sample Person 01",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Sample Person 01"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": true,
+      "predicted_type": "income",
+      "latency_ms": 518.3
+    },
+    {
+      "file": "02.png",
+      "category": "clean",
+      "ground_truth": {
+        "name": "Sample Person 02",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Sample Person 02"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": true,
+      "predicted_type": "income",
+      "latency_ms": 446.2
+    },
+    {
+      "file": "03.png",
+      "category": "clean",
+      "ground_truth": {
+        "name": "Sample Person 03",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Sample Person 03"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": true,
+      "predicted_type": "income",
+      "latency_ms": 365.27
+    },
+    {
+      "file": "04.png",
+      "category": "clean",
+      "ground_truth": {
+        "name": "Sample Person 04",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Sample Person 04"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": true,
+      "predicted_type": "income",
+      "latency_ms": 378.01
+    },
+    {
+      "file": "05.png",
+      "category": "clean",
+      "ground_truth": {
+        "name": "Sample Person 05",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Sample Person 05"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": true,
+      "predicted_type": "income",
+      "latency_ms": 356.2
+    },
+    {
+      "file": "06.png",
+      "category": "clean",
+      "ground_truth": {
+        "name": "Sample Person 06",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Sample Person 06"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": true,
+      "predicted_type": "income",
+      "latency_ms": 338.87
+    },
+    {
+      "file": "07.png",
+      "category": "clean",
+      "ground_truth": {
+        "name": "Sample Person 07",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Sample Person 07"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": true,
+      "predicted_type": "income",
+      "latency_ms": 343.0
+    },
+    {
+      "file": "08.png",
+      "category": "clean",
+      "ground_truth": {
+        "name": "Sample Person 08",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Sample Person 08"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": true,
+      "predicted_type": "income",
+      "latency_ms": 391.01
+    },
+    {
+      "file": "09.png",
+      "category": "missing_fields",
+      "ground_truth": {
+        "name": "Sample Person 09",
+        "income": null,
+        "document_type": "income",
+        "application_name": "Sample Person 09"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": false,
+      "predicted_type": "income",
+      "latency_ms": 415.21
+    },
+    {
+      "file": "10.png",
+      "category": "missing_fields",
+      "ground_truth": {
+        "name": "Sample Person 10",
+        "income": null,
+        "document_type": "income",
+        "application_name": "Sample Person 10"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": false,
+      "predicted_type": "income",
+      "latency_ms": 328.76
+    },
+    {
+      "file": "11.png",
+      "category": "missing_fields",
+      "ground_truth": {
+        "name": "Sample Person 11",
+        "income": null,
+        "document_type": "income",
+        "application_name": "Sample Person 11"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": false,
+      "predicted_type": "income",
+      "latency_ms": 319.66
+    },
+    {
+      "file": "12.png",
+      "category": "missing_fields",
+      "ground_truth": {
+        "name": "Sample Person 12",
+        "income": null,
+        "document_type": "income",
+        "application_name": "Sample Person 12"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": false,
+      "predicted_type": "income",
+      "latency_ms": 322.58
+    },
+    {
+      "file": "13.png",
+      "category": "poor_quality",
+      "ground_truth": {
+        "name": "Sample Person 13",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Sample Person 13"
+      },
+      "ocr_status": "completed",
+      "name_present": false,
+      "income_present": true,
+      "predicted_type": "income",
+      "latency_ms": 409.75
+    },
+    {
+      "file": "14.png",
+      "category": "poor_quality",
+      "ground_truth": {
+        "name": "Sample Person 14",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Sample Person 14"
+      },
+      "ocr_status": "completed",
+      "name_present": false,
+      "income_present": false,
+      "predicted_type": null,
+      "latency_ms": 335.03
+    },
+    {
+      "file": "15.png",
+      "category": "poor_quality",
+      "ground_truth": {
+        "name": "Sample Person 15",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Sample Person 15"
+      },
+      "ocr_status": "completed",
+      "name_present": false,
+      "income_present": false,
+      "predicted_type": null,
+      "latency_ms": 432.13
+    },
+    {
+      "file": "16.png",
+      "category": "poor_quality",
+      "ground_truth": {
+        "name": "Sample Person 16",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Sample Person 16"
+      },
+      "ocr_status": "failed",
+      "name_present": false,
+      "income_present": false,
+      "predicted_type": null,
+      "latency_ms": 235.34
+    },
+    {
+      "file": "17.png",
+      "category": "ocr_challenges",
+      "ground_truth": {
+        "name": "Sample Person 17",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Sample Person 17"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": true,
+      "predicted_type": "income",
+      "latency_ms": 340.51
+    },
+    {
+      "file": "18.png",
+      "category": "ocr_challenges",
+      "ground_truth": {
+        "name": "Sample Person 18",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Sample Person 18"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": true,
+      "predicted_type": "income",
+      "latency_ms": 339.7
+    },
+    {
+      "file": "19.png",
+      "category": "ocr_challenges",
+      "ground_truth": {
+        "name": "Sample Person 19",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Sample Person 19"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": true,
+      "predicted_type": "income",
+      "latency_ms": 389.0
+    },
+    {
+      "file": "20.png",
+      "category": "ocr_challenges",
+      "ground_truth": {
+        "name": "Sample Person 20",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Sample Person 20"
+      },
+      "ocr_status": "failed",
+      "name_present": false,
+      "income_present": false,
+      "predicted_type": null,
+      "latency_ms": 231.19
+    },
+    {
+      "file": "21.png",
+      "category": "cross_document",
+      "ground_truth": {
+        "name": "Sample Person 21",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Different Fictional Person"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": true,
+      "predicted_type": "income",
+      "latency_ms": 345.86
+    },
+    {
+      "file": "22.png",
+      "category": "cross_document",
+      "ground_truth": {
+        "name": "Sample Person 22",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Different Fictional Person"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": true,
+      "predicted_type": "income",
+      "latency_ms": 397.87
+    },
+    {
+      "file": "23.png",
+      "category": "cross_document",
+      "ground_truth": {
+        "name": "Sample Person 23",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Different Fictional Person"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": true,
+      "predicted_type": "income",
+      "latency_ms": 353.32
+    },
+    {
+      "file": "24.png",
+      "category": "cross_document",
+      "ground_truth": {
+        "name": "Sample Person 24",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Different Fictional Person"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": true,
+      "predicted_type": "income",
+      "latency_ms": 344.68
+    },
+    {
+      "file": "25.png",
+      "category": "cross_document",
+      "ground_truth": {
+        "name": "Sample Person 25",
+        "income": "250000",
+        "document_type": "income",
+        "application_name": "Different Fictional Person"
+      },
+      "ocr_status": "completed",
+      "name_present": true,
+      "income_present": true,
+      "predicted_type": "income",
+      "latency_ms": 342.86
+    },
+    {
+      "file": "26.png",
+      "category": "invalid",
+      "expected_rejection": true,
+      "rejected": true,
+      "latency_ms": 0.32
+    },
+    {
+      "file": "27.png",
+      "category": "invalid",
+      "expected_rejection": true,
+      "rejected": true,
+      "latency_ms": 0.03
+    },
+    {
+      "file": "28.png",
+      "category": "invalid",
+      "expected_rejection": true,
+      "rejected": true,
+      "latency_ms": 0.02
+    }
+  ]
+}
