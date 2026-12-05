@@ -37,7 +37,7 @@ def verify(aid:str,db:Session,user,job=None):
         uploaded=any(d.requirement_id==r.id for d in docs)
         if r.mandatory and not uploaded: missing.append(r.title)
         if not r.mandatory and not uploaded: continue
-        findings.append({'type':'missing_document','severity':'high' if r.mandatory else 'low','title':r.title,'description':'Document uploaded' if uploaded else 'Required document missing','status':'PASS' if uploaded else 'WARNING','fieldAffected':r.document_type})
+        findings.append({'type':'document_received' if uploaded else 'missing_document','severity':'info' if uploaded else 'high','title':r.title,'description':'Document uploaded' if uploaded else 'Required document missing','status':'PASS' if uploaded else 'WARNING','fieldAffected':r.document_type})
     total_req=sum(1 for r in reqs if r.mandatory); completeness=100 if total_req==0 else round(100*(total_req-len(missing))/total_req)
     # A rerun refreshes extracted-field rows for this application's documents
     # while preserving prior verification runs/reports as history.
@@ -48,18 +48,22 @@ def verify(aid:str,db:Session,user,job=None):
         try:
             result=run_document_pipeline(d,settings.gemini_api_key,settings.gemini_model)
         except Exception as e:
-            result={'ocr_text':'','ocr_engine':'error','fields':{},'notes':f'Processing error ({type(e).__name__}); manual review required.'}
+            result={'ocr_text':'','ocr_engine':'error','fields':{},'notes':'Document processing could not complete. Retry or request officer review.'}
         fields=result.get('fields',{})
         if result.get('ocr_status')!='completed' or result.get('extraction_status')!='validated':
-            findings.append({'type':'processing_quality','title':'Document processing incomplete','description':result.get('notes') or 'Manual review required','status':'WARNING','checkStatus':'processing_failed','severity':'high','evidence':{'documentId':d.id}})
+            findings.append({'type':'processing_quality','title':'Document processing incomplete','description':('OCR could not read the document completely. Check scan quality or request officer review.' if result.get('ocr_status')!='completed' else result.get('notes') or 'AI extraction could not complete. Retry or request officer review.'),'status':'WARNING','checkStatus':'processing_failed','severity':'high','evidence':{'documentId':d.id}})
         classification=result.get('classification',{})
         if classification.get('status')!='match':
             findings.append({'type':'classification','title':'Document type requires review','description':'Document type not independently confirmed','status':'WARNING','checkStatus':'review','severity':'medium','evidence':classification})
-        for key in expected_fields(d.document_type):
+        # Extraction schema fields are candidates, not mandatory requirements.
+        requirement=next((r for r in reqs if r.id==d.requirement_id),None)
+        required_keys=[k for k in (requirement.ai_check_points or []) if isinstance(k,str) and k in expected_fields(d.document_type)] if requirement else []
+        for key in required_keys if result.get('extraction_status')=='validated' else []:
             if not fields.get(key):
                 findings.append({'type':'missing_field','title':f'{key} not extracted','description':'Field unavailable or unsupported by evidence; review if required','status':'WARNING','checkStatus':'missing','severity':'low','evidence':{'documentId':d.id,'field':key}})
         for key,val in fields.items():
             detail=(result.get('field_details') or {}).get(str(key),{})
+            if val is None or not detail.get('evidence_valid'): continue
             evidence=detail.get('evidence') or ''
             confidence=detail.get('confidence')
             record=ExtractedField(document_id=d.id,field_name=str(key),field_value='' if val is None else str(val),confidence=float(confidence or 0.0),source_text=evidence[:1000])
@@ -82,12 +86,11 @@ def verify(aid:str,db:Session,user,job=None):
         finding.setdefault('findingId', str(uuid.uuid4()))
         finding.setdefault('id',finding['findingId'])
         finding.setdefault('checkStatus','passed' if finding.get('status')=='PASS' else 'missing' if finding.get('type')=='missing_document' else 'review')
-    rule_warnings=sum(1 for x in findings if x.get('status')=='WARNING')
     run=VerificationRun(application_id=a.id,status='processing_failed' if any(f.get('checkStatus')=='processing_failed' for f in findings) else 'completed',overall_outcome='review_required',report={})
     db.add(run);db.flush()
     for f in findings:
         db.add(VerificationCheck(run_id=run.id,category=f.get('type','check'),check_name=f.get('title','Check'),status=f.get('checkStatus','review'),message=f.get('description',''),evidence=f.get('evidence') or {'fieldAffected':f.get('fieldAffected')}))
-    score=max(0,min(100,completeness-rule_warnings*5))
+    score=None  # No defensible aggregate eligibility or confidence score.
     preview=bool(job is not None and user.role=='citizen' and not job.submit_for_review)
     suggestions=[]
     service=db.get(Service,a.service_id)
@@ -102,7 +105,7 @@ def verify(aid:str,db:Session,user,job=None):
         if len(candidates)==1:
             value,docid=next(iter(candidates.values()))
             suggestions.append({'field':key,'label':field.get('label',key),'value':value,'documentId':docid})
-    report={'submissionPending':preview,'suggestions':suggestions,'processingStatus':run.status,'generatedAt':run.created_at.isoformat(),'overallScore':score,'eligibilityPassed':False,'completenessScore':completeness,'consistencyScore':consistency,'consistencyDetails':consistency_meta,'summary':'Automated document intake and configured-rule screening only. This is not an official eligibility determination; officer review is required.','missingDocuments':missing,'findings':findings,'recommendedAction':'request_documents' if missing else 'manual_review','documents':doc_reports,'verificationRunId':run.id}
+    report={'submissionPending':preview,'suggestions':suggestions,'processingStatus':run.status,'checkCounts':{'passed':sum(f.get('checkStatus')=='passed' for f in findings),'review':sum(f.get('checkStatus')!='passed' for f in findings)},'generatedAt':run.created_at.isoformat(),'overallScore':score,'eligibilityPassed':False,'completenessScore':completeness,'consistencyScore':consistency,'consistencyDetails':consistency_meta,'summary':'Automated document intake and configured-rule screening only. This is not an official eligibility determination; officer review is required.','missingDocuments':missing,'findings':findings,'recommendedAction':'request_documents' if missing else 'manual_review','documents':doc_reports,'verificationRunId':run.id}
     run.report=report; a.status='action_required' if missing else 'documents_pending' if preview else 'under_officer_review'
     if not missing and not preview:
         assign_available_officer(db, a)

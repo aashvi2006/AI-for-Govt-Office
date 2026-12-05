@@ -1,4 +1,6 @@
 export type DocumentVerificationStatus =
+  | 'scan_completed'
+  | 'processing_failed'
   | 'pending'
   | 'verified'
   | 'review'
@@ -12,8 +14,8 @@ export interface DocumentExtractionField {
   field: string;
   extractedValue: string;
   formValue?: string;
-  matches: boolean;
-  confidence: number;
+  matches: boolean | null;
+  confidence: number | null;
 }
 
 export interface UploadedDocument {
@@ -28,7 +30,8 @@ export interface UploadedDocument {
   previewUrl: string;
   uploadedAt: string;
   status: DocumentVerificationStatus;
-  aiConfidence: number;
+  aiConfidence: number | null;
+  processingStatus?: DocumentVerificationStatus;
   aiNotes: string;
   extractedFields: DocumentExtractionField[];
   officerComment?: string;

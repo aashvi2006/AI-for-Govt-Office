@@ -145,15 +145,9 @@ export function PendingApplications() {
                       {app.aiReport ? (
                         <div>
                           <span
-                            className={`fw-bold small ${
-                              app.aiReport.overallScore >= 85
-                                ? 'text-success'
-                                : app.aiReport.overallScore >= 65
-                                  ? 'text-warning-emphasis'
-                                  : 'text-danger'
-                            }`}
+                            className="fw-semibold text-secondary"
                           >
-                            {app.aiReport.overallScore}/100
+                            {app.aiReport.processingStatus === 'processing_failed' ? 'Incomplete' : 'Report ready'}
                           </span>
                           <div className="text-muted" style={{ fontSize: '0.73rem' }}>
                             {app.aiReport.recommendedAction.replace('_', ' ')}

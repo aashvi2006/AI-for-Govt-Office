@@ -79,7 +79,7 @@ export function getApplicationStatusMeta(status: ApplicationStatus): {
       };
     case 'documents_pending':
       return {
-        label: 'Documents Pending',
+        label: 'Preparing Application',
         badgeClass: 'bg-warning-subtle text-warning-emphasis border border-warning-subtle',
         icon: 'bi-file-earmark-arrow-up',
       };
@@ -124,7 +124,7 @@ export function getDocumentStatusMeta(status: DocumentVerificationStatus): {
   switch (status) {
     case 'pending':
       return {
-        label: 'Pending Scan',
+        label: 'Not Yet Scanned',
         badgeClass: 'bg-secondary-subtle text-secondary border border-secondary-subtle',
         icon: 'bi-hourglass-split',
       };
@@ -134,7 +134,12 @@ export function getDocumentStatusMeta(status: DocumentVerificationStatus): {
         badgeClass: 'bg-info-subtle text-info-emphasis border border-info-subtle',
         icon: 'bi-robot',
       };
+    case 'scan_completed':
+      return {label: 'Scan Completed', badgeClass: 'bg-info-subtle text-info-emphasis', icon: 'bi-file-check'};
+    case 'processing_failed':
+      return {label: 'Processing Failed', badgeClass: 'bg-warning-subtle text-warning-emphasis', icon: 'bi-exclamation-triangle'};
     case 'review':
+      return {label: 'Review Required', badgeClass: 'bg-warning-subtle text-warning-emphasis', icon: 'bi-exclamation-triangle'};
     case 'mismatch_detected':
       return {
         label: 'Mismatch Detected',

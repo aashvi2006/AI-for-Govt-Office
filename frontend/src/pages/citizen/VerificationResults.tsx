@@ -36,7 +36,7 @@ export function VerificationResults() {
 
   const handleRerun = async () => {
     if (!application) return;
-    setRunning(true);
+    setRunning(true); setError(null);
     try {
       const res = await applicationService.runAiVerification(application.id);
       setApplication(res.application);
@@ -63,14 +63,8 @@ export function VerificationResults() {
   }
 
   const report = application.aiReport;
-  const scoreColor =
-    !report
-      ? 'border-secondary text-secondary'
-      : report.overallScore >= 85
-        ? 'border-success text-success'
-        : report.overallScore >= 65
-          ? 'border-warning text-warning-emphasis'
-          : 'border-danger text-danger';
+  const passed = report?.findings.filter(f => f.checkStatus === 'passed' || f.status === 'PASS' || f.type === 'passed') ?? [];
+  const outstanding = report?.findings.filter(f => !passed.includes(f)) ?? [];
 
   return (
     <div style={{ maxWidth: 980 }} className="mx-auto">
@@ -161,19 +155,10 @@ export function VerificationResults() {
           <div className="row g-3 mb-4">
             <div className="col-md-4">
               <div className="js-card p-3 h-100 d-flex align-items-center gap-3">
-                <div className={`js-score-badge ${scoreColor}`}>
-                  <span className="fs-5 lh-1">{report.overallScore}</span>
-                  <span style={{ fontSize: '0.65rem' }}>/100</span>
-                </div>
                 <div>
-                  <div className="small text-muted">Advisory checklist</div>
-                  <div className="fw-bold text-dark">
-                    {report.overallScore >= 85
-                      ? 'Checklist score'
-                      : report.overallScore >= 65
-                        ? 'Review suggested'
-                        : 'Checks outstanding'}
-                  </div>
+                  <div className="small text-muted">Automated checks</div>
+                  <div className="fw-bold text-dark">{passed.length} passed · {outstanding.length} require review</div>
+                  <div className="small text-muted">{report.processingStatus === 'processing_failed' ? 'Processing incomplete' : 'Officer decision required'}</div>
                   <div className="small text-muted">
                     Checked {formatDateTime(report.generatedAt)}
                   </div>
@@ -201,21 +186,10 @@ export function VerificationResults() {
 
             <div className="col-md-4">
               <div className="js-card p-3 h-100">
-                <div className="small text-muted mb-1">Data & Rule Consistency</div>
+                <div className="small text-muted mb-1">Compared Field Consistency</div>
                 <div className="fs-4 fw-bold mb-1">{report.consistencyScore === null ? "Not checked" : `${report.consistencyScore}%`}</div>
                 <div className="small">
-                  Official decision:{' '}
-                  {report.eligibilityPassed ? (
-                    <span className="badge bg-success-subtle text-success">
-                      <i className="bi bi-check-circle me-1" />
-                      Officer review required
-                    </span>
-                  ) : (
-                    <span className="badge bg-danger-subtle text-danger">
-                      <i className="bi bi-x-circle me-1" />
-                      Officer review required
-                    </span>
-                  )}
+                  Official decision: <span className="badge bg-secondary-subtle text-secondary">Officer review required</span>
                 </div>
               </div>
             </div>
@@ -247,15 +221,15 @@ export function VerificationResults() {
           )}
 
           <div className="js-card p-4 mb-4">
-            <h2 className="h5 fw-bold mb-3">Detected Findings & Discrepancies</h2>
+            <h2 className="h5 fw-bold mb-3">Checks Requiring Review</h2>
             <div className="d-flex flex-column gap-3">
-              {report.findings.map((finding) => {
+              {outstanding.map((finding) => {
                 const style =
                   finding.severity === 'high'
                     ? 'border-danger bg-danger-subtle text-danger-emphasis'
                     : finding.severity === 'medium'
                       ? 'border-warning bg-warning-subtle text-warning-emphasis'
-                      : 'border-success bg-success-subtle text-success-emphasis';
+                      : 'border-warning bg-warning-subtle text-warning-emphasis';
 
                 return (
                   <div key={finding.id} className={`p-3 rounded-3 border ${style}`}>
@@ -272,6 +246,11 @@ export function VerificationResults() {
             </div>
           </div>
 
+          <div className="js-card p-4 mb-4">
+            <h2 className="h5 fw-bold">Passed Checks</h2>
+            {passed.map(f => <div key={f.id} className="small text-success mb-2">✓ {f.title}: {f.description}</div>)}
+            {!passed.length && <p className="text-muted mb-0">No passed checks recorded.</p>}
+          </div>
           <div className="js-card p-4">
             <h2 className="h5 fw-bold mb-3">Document OCR Verification Matrix</h2>
             <div className="table-responsive">
@@ -292,19 +271,20 @@ export function VerificationResults() {
                         <div className="small text-muted">{doc.fileName}</div>
                       </td>
                       <td>
-                        <StatusBadge status={doc.status} kind="document" />
+                        <StatusBadge status={doc.status === "pending" ? (doc.processingStatus ?? doc.status) : doc.status} kind="document" />
                       </td>
                       <td>
-                        <strong>{doc.aiConfidence}%</strong>
+                        <strong>{doc.aiConfidence == null ? "Not available" : `${doc.aiConfidence}%`}</strong>
                       </td>
                       <td>
+                        {!doc.extractedFields.length && <span className="text-muted">No evidence-backed fields available</span>}
                         {doc.extractedFields.map((ef) => (
                           <div key={ef.field} className="small">
                             <span className="text-muted">{ef.field}:</span>{' '}
-                            <strong className={ef.matches ? 'text-success' : 'text-danger'}>
+                            <strong className={ef.matches === true ? 'text-success' : ef.matches === false ? 'text-danger' : 'text-dark'}>
                               {ef.extractedValue}
                             </strong>
-                            {!ef.matches && ef.formValue && (
+                            {ef.matches === false && ef.formValue && (
                               <span className="text-muted"> (Form: {ef.formValue})</span>
                             )}
                           </div>

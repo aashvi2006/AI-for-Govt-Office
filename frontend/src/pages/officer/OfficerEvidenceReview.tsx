@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { apiClient } from '../../services/api';
 
 type Finding = { findingId?: string; id?: string; title?: string; description?: string; severity?: string; status?: string; evidence?: unknown; fieldAffected?: string; officerReview?: { action: string; remarks: string; reviewerId?: string } };
-type Report = { findings?: Finding[]; documents?: Array<Record<string, unknown>>; humanReview?: Record<string, unknown>; summary?: string; consistencyScore?: number; overallScore?: number };
+type Report = { findings?: Finding[]; documents?: Array<Record<string, unknown>>; humanReview?: Record<string, unknown>; summary?: string; consistencyScore?: number; overallScore?: number | null };
 type QueueItem = { applicationId: string; verificationRunId?: string; referenceNumber?: string; findingCount?: number; humanReview?: Record<string, unknown> };
 
 export function OfficerEvidenceReview({ applicationId }: { applicationId: string }) {
@@ -53,7 +53,7 @@ export function OfficerEvidenceReview({ applicationId }: { applicationId: string
     <h2 className="h5 fw-bold mb-3"><i className="bi bi-clipboard2-check me-2"/>Phase 6 · Evidence & Finding Review</h2>
     {error && <div className="alert alert-warning small">{error}</div>}{message && <div className="alert alert-success small">{message}</div>}
     {!report ? <p className="text-muted mb-0">Run verification to generate findings and evidence for review.</p> : <>
-      <div className="row g-3 mb-3"><div className="col-sm-4"><div className="border rounded p-3"><small className="text-muted">Overall score</small><div className="fs-4 fw-bold">{report.overallScore ?? '—'}</div></div></div><div className="col-sm-4"><div className="border rounded p-3"><small className="text-muted">Consistency score</small><div className="fs-4 fw-bold">{report.consistencyScore ?? '—'}</div></div></div><div className="col-sm-4"><div className="border rounded p-3"><small className="text-muted">Findings</small><div className="fs-4 fw-bold">{report.findings?.length ?? 0}</div></div></div></div>
+      <div className="row g-3 mb-3"><div className="col-sm-4"><div className="border rounded p-3"><small className="text-muted">Automated assessment</small><div className="fs-4 fw-bold">Officer review</div></div></div><div className="col-sm-4"><div className="border rounded p-3"><small className="text-muted">Consistency score</small><div className="fs-4 fw-bold">{report.consistencyScore ?? '—'}</div></div></div><div className="col-sm-4"><div className="border rounded p-3"><small className="text-muted">Findings</small><div className="fs-4 fw-bold">{report.findings?.length ?? 0}</div></div></div></div>
       <p className="small text-muted">{report.summary}</p>
       {(report.findings || []).map((f, index) => { const fid = String(f.findingId || f.id || `unreviewable-${index}`); const hasId = Boolean(f.findingId || f.id); return <div key={fid} className="border rounded p-3 mb-3">
         <div className="d-flex justify-content-between gap-2"><h3 className="h6 fw-semibold mb-1">{f.title || 'Verification finding'}</h3><span className="badge text-bg-light">{f.severity || 'info'}</span></div><p className="small mb-2">{f.description || 'No description provided.'}</p>{f.fieldAffected && <div className="small text-muted mb-2">Field: {f.fieldAffected}</div>}

@@ -40,7 +40,7 @@ export function OfficerDashboard() {
     (a) => a.status === 'action_required' || a.status === 'documents_pending',
   );
   const aiFlagged = applications.filter(
-    (a) => a.aiReport && (!a.aiReport.eligibilityPassed || a.aiReport.overallScore < 85),
+    (a) => a.aiReport && (a.aiReport.processingStatus === "processing_failed" || a.aiReport.findings.some(f => f.checkStatus !== "passed" && f.status !== "PASS" && f.type !== "passed")),
   );
   const approvedCases = applications.filter((a) => a.status === 'approved');
 
@@ -139,7 +139,7 @@ export function OfficerDashboard() {
                 <th>Reference</th>
                 <th>Applicant</th>
                 <th>Service</th>
-                <th>AI Score</th>
+                <th>AI report</th>
                 <th>Status</th>
                 <th>Updated</th>
                 <th className="text-end">Action</th>
@@ -156,15 +156,9 @@ export function OfficerDashboard() {
                   <td>
                     {app.aiReport ? (
                       <span
-                        className={`fw-bold ${
-                          app.aiReport.overallScore >= 85
-                            ? 'text-success'
-                            : app.aiReport.overallScore >= 65
-                              ? 'text-warning-emphasis'
-                              : 'text-danger'
-                        }`}
+                        className="fw-semibold text-secondary"
                       >
-                        {app.aiReport.overallScore}/100
+                        {app.aiReport.processingStatus === 'processing_failed' ? 'Incomplete' : 'Report ready'}
                       </span>
                     ) : (
                       '—'

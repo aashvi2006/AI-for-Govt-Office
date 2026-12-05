@@ -3,18 +3,21 @@ import re
 PATTERNS = {
     'aadhaar': r'\baadhaar\b|आधार|unique identification authority',
     'pan': r'permanent account number|\bpan card\b',
-    'income': r'income certificate|आय प्रमाण',
+    'income': r'income certificate|certificate of income|annual (?:family |household )?income|आय प्रमाण',
+    'identity': r'identity card|identity proof|\bid card\b|student identity|identification card|employee identity',
     'residence': r'residence certificate|domicile certificate|निवास प्रमाण',
     'caste': r'caste certificate|जाति प्रमाण',
-    'education': r'mark sheet|marksheet|degree certificate|school leaving certificate',
+    'education': r'mark[ -]?sheet|statement of marks|grade[ -]?card|grade sheet|academic transcript|degree certificate|school leaving certificate|statement of grades',
     'bank': r'bank statement|bank passbook',
 }
 def classify(text, expected):
     matches=[(k,m.group()) for k,p in PATTERNS.items() if (m:=re.search(p,text or '',re.I))]
+    # A generic identity label is less specific than a named identity document.
+    if any(k in ('aadhaar','pan') for k,_ in matches): matches=[(k,m) for k,m in matches if k!='identity']
     predicted=matches[0][0] if len(matches)==1 else None
     expected=(expected or '').casefold()
     expected_group=next((k for k in PATTERNS if k in expected),None)
     if expected_group is None and 'marksheet' in expected: expected_group='education'
     if expected_group is None and 'address' in expected: expected_group='residence'
-    if expected_group is None and 'identity' in expected and predicted in ('aadhaar','pan'): expected_group=predicted
+    if 'identity' in expected and predicted in ('aadhaar','pan'): expected_group=predicted
     return {'predicted':predicted,'expected':expected,'evidence':[m for _,m in matches], 'status':'unknown' if not predicted or not expected_group else 'match' if predicted==expected_group else 'mismatch'}

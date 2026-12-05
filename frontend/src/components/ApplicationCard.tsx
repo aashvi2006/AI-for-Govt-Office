@@ -12,7 +12,7 @@ export function ApplicationCard({
   application,
   roleView = 'citizen',
 }: ApplicationCardProps) {
-  const score = application.aiReport?.overallScore;
+  const report = application.aiReport;
 
   return (
     <div className="js-card js-card-hover p-3 h-100 d-flex flex-column justify-content-between">
@@ -47,18 +47,7 @@ export function ApplicationCard({
 
       <div className="pt-2 border-top d-flex align-items-center justify-content-between gap-2">
         <div>
-          {score !== undefined ? (
-            <span
-              className={`small fw-semibold ${
-                score >= 85 ? 'text-success' : score >= 65 ? 'text-warning-emphasis' : 'text-danger'
-              }`}
-            >
-              <i className="bi bi-cpu me-1" />
-              AI Score: {score}/100
-            </span>
-          ) : (
-            <span className="small text-muted">AI check pending</span>
-          )}
+          {report ? <span className="small fw-semibold text-secondary">{report.processingStatus === 'processing_failed' ? 'AI check incomplete' : 'AI report available'}</span> : <span className="small text-muted">AI check pending</span>}
         </div>
 
         {roleView === 'citizen' ? (

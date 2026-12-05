@@ -128,8 +128,8 @@ export function DocumentInspection() {
                   >
                     <div className="fw-semibold small text-dark text-truncate">{doc.title}</div>
                     <div className="d-flex justify-content-between align-items-center mt-1">
-                      <StatusBadge status={doc.status} kind="document" />
-                      <span className="small text-muted">{doc.aiConfidence}%</span>
+                      <StatusBadge status={doc.status === "pending" ? (doc.processingStatus ?? doc.status) : doc.status} kind="document" />
+                      <span className="small text-muted">{doc.aiConfidence == null ? "Not available" : `${doc.aiConfidence}%`}</span>
                     </div>
                   </button>
                 ))}
@@ -181,7 +181,7 @@ export function DocumentInspection() {
                 <div className="js-card p-3 mb-3">
                   <div className="d-flex justify-content-between align-items-center mb-2">
                     <h2 className="h6 fw-bold mb-0">OCR Extracted vs Form</h2>
-                    <StatusBadge status={selectedDoc.status} kind="document" />
+                    <StatusBadge status={selectedDoc.status === "pending" ? (selectedDoc.processingStatus ?? selectedDoc.status) : selectedDoc.status} kind="document" />
                   </div>
                   <p className="small text-secondary mb-3">{selectedDoc.aiNotes}</p>
 
@@ -200,7 +200,7 @@ export function DocumentInspection() {
                             <td className="text-muted">{ef.field}</td>
                             <td className="fw-semibold">{ef.extractedValue}</td>
                             <td>
-                              {ef.matches ? (
+                              {ef.matches == null ? <span className="text-muted">Not compared</span> : ef.matches ? (
                                 <span className="badge bg-success-subtle text-success">Yes</span>
                               ) : (
                                 <span className="badge bg-danger-subtle text-danger">No</span>

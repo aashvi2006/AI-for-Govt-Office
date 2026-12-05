@@ -11,7 +11,9 @@ export type ApplicationStatus =
 
 export interface VerificationFinding {
   id: string;
-  type: 'missing_document' | 'inconsistency' | 'eligibility_flag' | 'passed';
+  type: string;
+  status?: string;
+  checkStatus?: string;
   severity: 'high' | 'medium' | 'low' | 'info';
   title: string;
   description: string;
@@ -23,7 +25,8 @@ export interface AIVerificationReport {
   processingStatus?: string;
   suggestions?: Array<{field: string; label: string; value: string; documentId: string}>;
   generatedAt: string;
-  overallScore: number;
+  overallScore: number | null;
+  checkCounts?: {passed: number; review: number};
   eligibilityPassed: boolean;
   completenessScore: number;
   consistencyScore: number | null;

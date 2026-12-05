@@ -155,8 +155,8 @@ export function ApplicationReview() {
                 <div className="row g-3 mb-3">
                   <div className="col-sm-4">
                     <div className="p-3 rounded-3 bg-light border">
-                      <div className="small text-muted">Overall AI Score</div>
-                      <div className="fs-3 fw-bold">{report.overallScore}/100</div>
+                      <div className="small text-muted">Automated checks</div>
+                      <div className="fs-3 fw-bold">{report.processingStatus === 'processing_failed' ? 'Incomplete' : 'Report ready'}</div>
                     </div>
                   </div>
                   <div className="col-sm-4">
@@ -167,13 +167,9 @@ export function ApplicationReview() {
                   </div>
                   <div className="col-sm-4">
                     <div className="p-3 rounded-3 bg-light border">
-                      <div className="small text-muted">Rule Eligibility</div>
+                      <div className="small text-muted">Final decision</div>
                       <div className="fs-5 fw-bold mt-1">
-                        {report.eligibilityPassed ? (
-                          <span className="text-success">Passed</span>
-                        ) : (
-                          <span className="text-danger">Failed</span>
-                        )}
+                        <span className="text-secondary">Officer review required</span>
                       </div>
                     </div>
                   </div>
@@ -296,7 +292,7 @@ export function ApplicationReview() {
                   <tr>
                     <th>Document</th>
                     <th>Status</th>
-                    <th>AI Confidence</th>
+                    <th>Extraction confidence</th>
                     <th>Notes</th>
                   </tr>
                 </thead>
@@ -305,9 +301,9 @@ export function ApplicationReview() {
                     <tr key={doc.id}>
                       <td className="fw-medium small">{doc.title}</td>
                       <td>
-                        <StatusBadge status={doc.status} kind="document" />
+                        <StatusBadge status={doc.status === "pending" ? (doc.processingStatus ?? doc.status) : doc.status} kind="document" />
                       </td>
-                      <td className="small fw-bold">{doc.aiConfidence}%</td>
+                      <td className="small fw-bold">{doc.aiConfidence == null ? "Not available" : `${doc.aiConfidence}%`}</td>
                       <td className="small text-muted">{doc.aiNotes}</td>
                     </tr>
                   ))}

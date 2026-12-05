@@ -4,12 +4,18 @@ from app.db.database import get_db
 from app.models.models import Application,Service,User,AuditLog,Document,Requirement
 from app.models.verification import VerificationRun
 from app.schemas.schemas import ApplicationIn
+from app.ai.document_presentation import document_summary
 from app.core.dependencies import current_user
 router=APIRouter(prefix="/applications",tags=["Applications"])
 def app_out(a,db):
  u=db.query(User).filter(User.id==a.citizen_id).first();s=db.query(Service).filter(Service.id==a.service_id).first()
  latest=db.query(VerificationRun).filter_by(application_id=a.id).order_by(VerificationRun.created_at.desc()).first()
- return {"aiReport":latest.report if latest else None,"id":a.id,"referenceNumber":a.reference_number,"citizenId":a.citizen_id,"citizenName":u.full_name if u else "","citizenEmail":u.email if u else "","serviceId":a.service_id,"serviceName":s.name if s else "","department":s.department if s else "","status":a.status,"submittedAt":a.submitted_at.isoformat(),"updatedAt":a.updated_at.isoformat(),"assignedOfficerId":a.assigned_officer_id,"formData":a.form_data,"documents":[{"id":d.id,"applicationId":d.application_id,"requirementId":d.requirement_id,"documentType":d.document_type,"title":d.title,"fileName":d.file_name,"fileSizeBytes":d.file_size_bytes,"mimeType":d.mime_type,"previewUrl":"","uploadedAt":d.uploaded_at.isoformat(),"status":d.status,"aiConfidence":0,"aiNotes":"Verification is advisory; see report","extractedFields":[],"officerComment":d.officer_comment} for d in db.query(Document).filter(Document.application_id==a.id).all()],"officerRemarks":a.officer_remarks,"requestedDocuments":a.requested_documents,"timeline":_timeline_for_application(db,a)}
+ docs=db.query(Document).filter(Document.application_id==a.id).all()
+ report=latest.report if latest else None
+ reports={d["documentId"]:d for d in (report or {}).get("documents",[])}
+ # A changed upload invalidates the previous report rather than presenting stale findings.
+ if report and set(reports)!={d.id for d in docs}: report=None; reports={}
+ return {"aiReport":report,"id":a.id,"referenceNumber":a.reference_number,"citizenId":a.citizen_id,"citizenName":u.full_name if u else "","citizenEmail":u.email if u else "","serviceId":a.service_id,"serviceName":s.name if s else "","department":s.department if s else "","status":a.status,"submittedAt":a.submitted_at.isoformat(),"updatedAt":a.updated_at.isoformat(),"assignedOfficerId":a.assigned_officer_id,"formData":a.form_data,"documents":[{"id":d.id,"applicationId":d.application_id,"requirementId":d.requirement_id,"documentType":d.document_type,"title":d.title,"fileName":d.file_name,"fileSizeBytes":d.file_size_bytes,"mimeType":d.mime_type,"previewUrl":"","uploadedAt":d.uploaded_at.isoformat(),**document_summary(d,reports.get(d.id),a.form_data),"officerComment":d.officer_comment} for d in docs],"officerRemarks":a.officer_remarks,"requestedDocuments":a.requested_documents,"timeline":_timeline_for_application(db,a)}
 @router.get("/my")
 def mine(db:Session=Depends(get_db),user=Depends(current_user)): return [app_out(a,db) for a in db.query(Application).filter(Application.citizen_id==user.id).order_by(Application.updated_at.desc()).all()]
 @router.get("/{aid}")

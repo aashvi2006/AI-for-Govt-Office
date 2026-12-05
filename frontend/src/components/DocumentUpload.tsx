@@ -88,11 +88,11 @@ export function DocumentUpload({
             ) : (
               <span className="badge bg-secondary-subtle text-secondary">Optional</span>
             )}
-            {existingDocument && <StatusBadge status={existingDocument.status} kind="document" />}
+            {existingDocument && <StatusBadge status={existingDocument.status === "pending" ? (existingDocument.processingStatus ?? existingDocument.status) : existingDocument.status} kind="document" />}
           </div>
           <p className="small text-muted mb-1 mt-1">{requirement.description}</p>
           <div className="small text-secondary">
-            Accepted: <strong>{requirement.acceptedFormats.join(', ')}</strong> · Max{' '}
+            Accepted: <strong>{[...new Set(requirement.acceptedFormats.flatMap(f => f.toLowerCase() === 'jpg' ? ['jpg', 'jpeg'] : [f]))].join(', ')}</strong> · Max{' '}
             <strong>{requirement.maxSizeMb} MB</strong>
           </div>
         </div>
@@ -115,8 +115,8 @@ export function DocumentUpload({
               <div>
                 <div className="fw-semibold text-dark">{existingDocument.fileName}</div>
                 <div className="small text-muted">
-                  {formatFileSize(existingDocument.fileSizeBytes)} · AI Confidence:{' '}
-                  <strong>{existingDocument.aiConfidence}%</strong>
+                  {formatFileSize(existingDocument.fileSizeBytes)} · Extraction confidence:{' '}
+                  <strong>{existingDocument.aiConfidence == null ? "Not available" : `${existingDocument.aiConfidence}%`}</strong>
                 </div>
                 <div className="small text-secondary mt-1">{existingDocument.aiNotes}</div>
               </div>
@@ -178,7 +178,7 @@ export function DocumentUpload({
           }}
         >
           {uploading ? (
-            <LoadingSpinner compact message="Uploading & running AI OCR scan..." />
+            <LoadingSpinner compact message="Uploading document..." />
           ) : (
             <>
               <i className="bi bi-cloud-arrow-up fs-2 text-primary d-block mb-2" />
@@ -186,7 +186,7 @@ export function DocumentUpload({
                 Drag and drop file here, or <span className="text-primary text-decoration-underline">browse</span>
               </div>
               <div className="small text-muted mt-1">
-                Tip: Include <code>blur</code> or <code>mismatch</code> in filename to test AI alert detection.
+                Use a clear, complete document. The AI check runs after upload.
               </div>
             </>
           )}

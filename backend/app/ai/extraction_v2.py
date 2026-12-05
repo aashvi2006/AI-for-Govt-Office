@@ -61,5 +61,7 @@ def extract_structured_v2(text, document_type, api_key=None, model='gemini-3.5-f
         return {'fields':{},'field_details':{},'notes':f'Extraction response validation failed ({type(exc).__name__}); manual review required.',
                 'status':'validation_failed','prompt_version':PROMPT_VERSION}
     except Exception as exc:
-        return {'fields':{},'field_details':{},'notes':f'AI extraction failed ({type(exc).__name__}); manual review required.',
+        messages={400:'AI request could not be processed.',401:'AI service credentials are invalid.',403:'AI service access is denied.',404:'Configured AI model is unavailable.',429:'AI service usage limit reached.',500:'AI service temporarily unavailable.',503:'AI service temporarily unavailable.'}
+        note=messages.get(getattr(exc,'code',None),'AI extraction could not complete.')
+        return {'fields':{},'field_details':{},'notes':note+' Retry or request officer review.',
                 'status':'failed','prompt_version':PROMPT_VERSION}
