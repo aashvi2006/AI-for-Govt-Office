@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { LoadingSpinner } from '../../components/LoadingSpinner';
@@ -29,7 +30,7 @@ export function ServiceDetails() {
         setRules(res.rules);
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Service not found.');
+        if (active) setError(getErrorMessage(err, 'Service not found.'));
       })
       .finally(() => {
         if (active) setLoading(false);

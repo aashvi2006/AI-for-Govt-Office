@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../utils/errorMessages';
 import { useEffect, useRef, useState } from 'react';
 import type { ChangeEvent, DragEvent } from 'react';
 import type { UploadedDocument } from '../types/document';
@@ -35,7 +36,7 @@ export function DocumentUpload({
       setPreviewLoading(true);
       apiClient.get(`/documents/${existingDocument.id}/file`, { responseType: 'blob' })
         .then(({ data }) => { objectUrl = URL.createObjectURL(data); if (active) setSecurePreviewUrl(objectUrl); })
-        .catch(() => { if (active) setError('Secure preview could not be loaded.'); })
+        .catch(err => { if (active) setError(getErrorMessage(err, 'Secure preview could not be loaded.')); })
         .finally(() => { if (active) setPreviewLoading(false); });
     } else { setSecurePreviewUrl(null); }
     return () => { active = false; if (objectUrl) URL.revokeObjectURL(objectUrl); };
@@ -53,7 +54,7 @@ export function DocumentUpload({
     try {
       await onUpload(requirement, file);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Upload failed.');
+      setError(getErrorMessage(err, 'Upload failed.'));
     } finally {
       setUploading(false);
     }
@@ -143,7 +144,7 @@ export function DocumentUpload({
                 <button
                   type="button"
                   className="btn btn-sm btn-outline-danger"
-                  onClick={() => void onRemove(existingDocument.id)}
+                  onClick={() => { setError(null); void onRemove(existingDocument.id).catch(err => setError(getErrorMessage(err, 'Unable to remove document.'))); }}
                   disabled={uploading}
                 >
                   <i className="bi bi-trash" />

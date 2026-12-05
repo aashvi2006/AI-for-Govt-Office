@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { LoadingSpinner } from '../../components/LoadingSpinner';
@@ -27,7 +28,7 @@ export function AdminUsers() {
         if (active) setUsers(list);
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Unable to fetch users.');
+        if (active) setError(getErrorMessage(err, 'Unable to fetch users.'));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -43,7 +44,7 @@ export function AdminUsers() {
       const updated = await adminService.updateUserRoleAndStatus(userId, newRole, newStatus);
       setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update user.');
+      setError(getErrorMessage(err, 'Failed to update user.'));
     }
   };
 
@@ -67,7 +68,7 @@ export function AdminUsers() {
       setPassword('');
       setDepartment('');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to provision user.');
+      setError(getErrorMessage(err, 'Failed to provision user.'));
     } finally {
       setCreating(false);
     }

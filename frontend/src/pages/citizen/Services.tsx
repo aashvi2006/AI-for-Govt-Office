@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LoadingSpinner } from '../../components/LoadingSpinner';
@@ -29,7 +30,7 @@ export function CitizenServices() {
         if (active) setServices(data);
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Unable to load services.');
+        if (active) setError(getErrorMessage(err, 'Unable to load services.'));
       })
       .finally(() => {
         if (active) setLoading(false);

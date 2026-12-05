@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useState } from 'react';
 import { apiClient } from '../../services/api';
 import type { UploadedDocument } from '../../types/document';
@@ -11,7 +12,7 @@ export function Phase9DocumentIndicators({ documents }: { documents:UploadedDocu
   const load=async(doc:UploadedDocument)=>{
     setLoading(doc.id); setErrors((old)=>({...old,[doc.id]:''}));
     try { const response=await apiClient.get(`/documents/${encodeURIComponent(doc.id)}/indicators`); setResults((old)=>({...old,[doc.id]:response.data})); }
-    catch(e){setErrors((old)=>({...old,[doc.id]:e instanceof Error?e.message:'Indicator analysis failed or unavailable.'}));}
+    catch(e){setErrors((old)=>({...old,[doc.id]:getErrorMessage(e, 'Indicator analysis failed or unavailable.')}));}
     finally{setLoading(null);}
   };
   if(!documents.length) return null;

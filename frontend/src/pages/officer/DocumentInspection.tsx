@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { LoadingSpinner } from '../../components/LoadingSpinner';
@@ -32,7 +33,7 @@ export function DocumentInspection() {
         }
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Unable to load documents.');
+        if (active) setError(getErrorMessage(err, 'Unable to load documents.'));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -72,7 +73,7 @@ export function DocumentInspection() {
           : prev,
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to update document status.');
+      setError(getErrorMessage(err, 'Failed to update document status.'));
     } finally {
       setSaving(false);
     }

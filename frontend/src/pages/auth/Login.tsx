@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
@@ -52,7 +53,7 @@ export function Login() {
       const loggedUser = await login({ email: loginEmail, password: loginPass });
       navigate(getRoleHomePath(loggedUser.role), { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Authentication failed.');
+      setError(getErrorMessage(err, 'Authentication failed.'));
     } finally {
       setLoading(false);
     }

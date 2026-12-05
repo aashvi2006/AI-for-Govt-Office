@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LoadingSpinner } from '../../components/LoadingSpinner';
@@ -14,10 +15,12 @@ export function AdminDashboard() {
   const [rules, setRules] = useState<EligibilityRule[]>([]);
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [resetNotice, setResetNotice] = useState(false);
 
   const reloadAll = async () => {
     setLoading(true);
+    setError(null);
     try {
       const [u, s, d, r, l] = await Promise.all([
         adminService.getUsers(),
@@ -31,6 +34,8 @@ export function AdminDashboard() {
       setRequirements(d);
       setRules(r);
       setLogs(l);
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to refresh administration data.'));
     } finally {
       setLoading(false);
     }
@@ -53,6 +58,7 @@ export function AdminDashboard() {
         setRules(r);
         setLogs(l);
       })
+      .catch(err => { if (active) setError(getErrorMessage(err, 'Unable to load administration data.')); })
       .finally(() => {
         if (active) setLoading(false);
       });
@@ -71,6 +77,7 @@ export function AdminDashboard() {
 
   return (
     <div>
+      {error && <div role="alert" className="alert alert-danger">{error}</div>}
       <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
         <div>
           <h1 className="h3 fw-bold mb-1">System Administration Console</h1>

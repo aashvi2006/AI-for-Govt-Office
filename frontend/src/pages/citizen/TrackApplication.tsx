@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { LoadingSpinner } from '../../components/LoadingSpinner';
@@ -35,7 +36,7 @@ export function TrackApplication() {
           setSelectedApp(myApps[0] || null);
         }
       } catch (err) {
-        if (active) setError(err instanceof Error ? err.message : 'Unable to track application.');
+        if (active) setError(getErrorMessage(err, 'Unable to track application.'));
       } finally {
         if (active) setLoading(false);
       }
@@ -66,8 +67,8 @@ export function TrackApplication() {
       const found = await applicationService.getApplicationById(searchRef.trim());
       setSelectedApp(found);
       navigate(`/citizen/applications/${found.id}/track`);
-    } catch {
-      setError(`No application found with Reference ID "${searchRef.trim()}".`);
+    } catch (err) {
+      setError(getErrorMessage(err, `Unable to find application with Reference ID "${searchRef.trim()}".`));
     }
   };
 

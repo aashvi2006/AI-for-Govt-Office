@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import { applicationService } from '../../services/applicationService';
 import type { TimelineEvent } from '../../types/application';
@@ -11,7 +12,7 @@ export function OfficerCaseTimeline({ applicationId }: { applicationId: string }
     let active = true;
     applicationService.getApplicationTimeline(applicationId)
       .then((data) => { if (active) setEvents(data || []); })
-      .catch((err) => { if (active) setError(err instanceof Error ? err.message : 'Timeline unavailable.'); })
+      .catch((err) => { if (active) setError(getErrorMessage(err, 'Timeline unavailable.')); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [applicationId]);

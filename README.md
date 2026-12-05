@@ -255,7 +255,7 @@ JWT_SECRET=replace_with_a_long_random_secret
 
 # Google Gemini configuration
 GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 
 # Local demo accounts
 ENABLE_DEMO_ACCOUNTS=true
@@ -604,7 +604,7 @@ Configure the API key in the root `.env` file:
 
 ```env
 GEMINI_API_KEY=your_api_key
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 Gemini requires internet connectivity and a valid API key.

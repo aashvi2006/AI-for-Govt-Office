@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import { LoadingSpinner } from '../../components/LoadingSpinner';
 import { adminService } from '../../services/adminService';
@@ -7,6 +8,7 @@ import { formatDateTime } from '../../utils/helpers';
 export function AuditLogsPage() {
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [severityFilter, setSeverityFilter] = useState<'all' | AuditLog['severity']>('all');
 
@@ -14,6 +16,7 @@ export function AuditLogsPage() {
     adminService
       .getAuditLogs()
       .then(setLogs)
+      .catch(err => setError(getErrorMessage(err, 'Unable to load audit logs.')))
       .finally(() => setLoading(false));
   }, []);
 
@@ -33,6 +36,7 @@ export function AuditLogsPage() {
 
   return (
     <div>
+      {error && <div role="alert" className="alert alert-danger">{error}</div>}
       <div className="mb-4">
         <h1 className="h3 fw-bold mb-1">System Audit Logs</h1>
         <p className="text-muted mb-0">

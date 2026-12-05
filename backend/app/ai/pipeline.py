@@ -7,7 +7,7 @@ from app.ai.rules_engine import evaluate_rules
 from app.ai.operations import document_sha256,ocr_key,extraction_key,get_ocr_cache,put_ocr_cache,get_extraction_cache,put_extraction_cache,record_pipeline
 
 
-def run_document_pipeline(document, api_key=None, model='gemini-2.5-flash'):
+def run_document_pipeline(document, api_key=None, model='gemini-3.5-flash-lite'):
     start=time.perf_counter();ocr_elapsed=0;extract_elapsed=0;failed=False;ai_call=False;ai_failed=False
     content_hash=None
     try:

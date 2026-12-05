@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { apiClient } from '../../services/api';
@@ -11,11 +12,11 @@ export function CitizenAssistant() {
  const [messages,setMessages]=useState<Message[]>([{role:'assistant',text:t.welcome}]);
  const [question,setQuestion]=useState(''); const [apps,setApps]=useState<Application[]>([]); const [selected,setSelected]=useState(''); const [busy,setBusy]=useState(false); const [error,setError]=useState('');
  const listRef=useRef<HTMLDivElement>(null);
- useEffect(()=>{void applicationService.getMyApplications().then(setApps).catch(()=>setApps([]));},[]);
+ useEffect(()=>{void applicationService.getMyApplications().then(setApps).catch(err=>setError(getErrorMessage(err, 'Unable to load your applications.')));},[]);
  useEffect(()=>{if(listRef.current) listRef.current.scrollTop=listRef.current.scrollHeight;},[messages,busy]);
  function voiceInput(){const w=window as any;const Speech=w.SpeechRecognition||w.webkitSpeechRecognition;if(!Speech){setError(language==='hi'?'इस ब्राउज़र में आवाज़ से इनपुट उपलब्ध नहीं है।':'Voice input is not supported in this browser.');return;}const recognition=new Speech();recognition.lang=language==='hi'?'hi-IN':'en-IN';recognition.interimResults=false;recognition.onresult=(ev:any)=>setQuestion((ev.results?.[0]?.[0]?.transcript||''));recognition.onerror=()=>setError(language==='hi'?'आवाज़ पहचानने में समस्या हुई।':'Voice recognition failed.');recognition.start();}
  function speak(text:string){const synth=window.speechSynthesis;if(!synth)return;synth.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang=language==='hi'?'hi-IN':'en-IN';synth.speak(utterance);}
- async function submit(e:FormEvent){e.preventDefault();const q=question.trim();if(!q||busy)return;setError('');setMessages(m=>[...m,{role:'user',text:q}]);setQuestion('');setBusy(true);try{const {data}=await apiClient.post('/assistant/chat',{message:q,application_id:selected||null,language});setMessages(m=>[...m,{role:'assistant',text:data.answer,sources:data.sources||[]}]);}catch(err:any){setError(err?.response?.data?.detail||t.error);}finally{setBusy(false);}}
+ async function submit(e:FormEvent){e.preventDefault();const q=question.trim();if(!q||busy)return;setError('');setMessages(m=>[...m,{role:'user',text:q}]);setQuestion('');setBusy(true);try{const {data}=await apiClient.post('/assistant/chat',{message:q,application_id:selected||null,language});setMessages(m=>[...m,{role:'assistant',text:data.answer,sources:data.sources||[]}]);}catch(err:any){setError(getErrorMessage(err, t.error));}finally{setBusy(false);}}
  return <div className="container-fluid" style={{maxWidth:1000}}>
   <div className="mb-3"><h1 className="h3 fw-bold" tabIndex={-1}><i className="bi bi-chat-dots me-2 text-primary" aria-hidden="true"/>{t.assistantTitle}</h1><p className="text-muted">{t.description}</p></div>
   <div className="js-card p-3 mb-3"><label className="form-label fw-semibold" htmlFor="assistant-app">{t.context}</label><select id="assistant-app" className="form-select" value={selected} onChange={e=>setSelected(e.target.value)}><option value="">{t.catalogue}</option>{apps.map(a=><option key={a.id} value={a.id}>{a.referenceNumber} — {a.serviceName} ({a.status.replaceAll('_',' ')})</option>)}</select><small className="text-muted d-block mt-2">{t.contextHint}</small></div>

@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { LoadingSpinner } from '../../components/LoadingSpinner';
@@ -10,6 +11,7 @@ export function DocumentRequirementsPage() {
   const [requirements, setRequirements] = useState<DocumentRequirement[]>([]);
   const [filterServiceId, setFilterServiceId] = useState('all');
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const [serviceId, setServiceId] = useState('');
   const [title, setTitle] = useState('');
@@ -25,35 +27,46 @@ export function DocumentRequirementsPage() {
         setRequirements(reqs);
         if (srvs[0]) setServiceId(srvs[0].id);
       })
+      .catch(err => setError(getErrorMessage(err, 'Unable to load document requirements.')))
       .finally(() => setLoading(false));
   }, []);
 
   const handleAdd = async (e: FormEvent) => {
     e.preventDefault();
-    const newReq: DocumentRequirement = {
-      id: `req-${Date.now()}`,
-      serviceId,
-      documentType: documentType.trim().toLowerCase().replace(/\s+/g, '_') || 'supporting_doc',
-      title: title.trim(),
-      description: description.trim(),
-      mandatory,
-      acceptedFormats: ['PDF', 'JPG', 'PNG'],
-      maxSizeMb: 5,
-      aiCheckPoints: aiCheckpoint
-        ? aiCheckpoint.split(',').map((s) => s.trim())
-        : ['Name & authenticity check'],
-    };
-    const saved = await adminService.saveDocumentRequirement(newReq);
-    setRequirements((prev) => [...prev, saved]);
-    setTitle('');
-    setDocumentType('');
-    setDescription('');
-    setAiCheckpoint('');
+    setError(null);
+    try {
+      const newReq: DocumentRequirement = {
+        id: `req-${Date.now()}`,
+        serviceId,
+        documentType: documentType.trim().toLowerCase().replace(/\s+/g, '_') || 'supporting_doc',
+        title: title.trim(),
+        description: description.trim(),
+        mandatory,
+        acceptedFormats: ['PDF', 'JPG', 'PNG'],
+        maxSizeMb: 5,
+        aiCheckPoints: aiCheckpoint
+          ? aiCheckpoint.split(',').map((s) => s.trim())
+          : ['Name & authenticity check'],
+      };
+      const saved = await adminService.saveDocumentRequirement(newReq);
+      setRequirements((prev) => [...prev, saved]);
+      setTitle('');
+      setDocumentType('');
+      setDescription('');
+      setAiCheckpoint('');
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to save document requirement.'));
+    }
   };
 
   const handleDelete = async (id: string) => {
-    await adminService.deleteDocumentRequirement(id);
-    setRequirements((prev) => prev.filter((r) => r.id !== id));
+    setError(null);
+    try {
+      await adminService.deleteDocumentRequirement(id);
+      setRequirements((prev) => prev.filter((r) => r.id !== id));
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to delete record.'));
+    }
   };
 
   if (loading) return <LoadingSpinner message="Loading document requirement schemas..." />;
@@ -65,6 +78,7 @@ export function DocumentRequirementsPage() {
 
   return (
     <div>
+      {error && <div role="alert" className="alert alert-danger">{error}</div>}
       <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mb-4">
         <div>
           <h1 className="h3 fw-bold mb-1">Document Requirements Configuration</h1>

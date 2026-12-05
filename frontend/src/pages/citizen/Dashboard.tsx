@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ApplicationCard } from '../../components/ApplicationCard';
@@ -27,7 +28,7 @@ export function CitizenDashboard() {
         setApplications(apps);
         setServices(srvs);
       } catch (err) {
-        if (active) setError(err instanceof Error ? err.message : 'Failed to load dashboard.');
+        if (active) setError(getErrorMessage(err, 'Failed to load dashboard.'));
       } finally {
         if (active) setLoading(false);
       }

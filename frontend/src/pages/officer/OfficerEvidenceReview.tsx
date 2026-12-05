@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import { apiClient } from '../../services/api';
 
@@ -26,7 +27,7 @@ export function OfficerEvidenceReview({ applicationId }: { applicationId: string
         const { data } = await apiClient.get<Report>(`/verification/verification/${item.verificationRunId}`);
         if (alive) { setRunId(item.verificationRunId); setReport(data); }
       } catch (e) {
-        if (alive) setError(e instanceof Error ? e.message : 'Unable to load evidence review.');
+        if (alive) setError(getErrorMessage(e, 'Unable to load evidence review.'));
       } finally { if (alive) setLoading(false); }
     })();
     return () => { alive = false; };
@@ -43,7 +44,7 @@ export function OfficerEvidenceReview({ applicationId }: { applicationId: string
       const { data } = await apiClient.post(`/officer/applications/${applicationId}/review`, { updates, reviewNote });
       setReport((prev) => prev ? { ...prev, findings: data.findings, humanReview: data.humanReview } : prev);
       setMessage('Officer review saved successfully.');
-    } catch (e: any) { setError(e?.response?.data?.detail || e instanceof Error ? e.message : 'Review save failed.'); }
+    } catch (e: any) { setError(getErrorMessage(e, 'Review save failed.')); }
     finally { setSaving(false); }
   };
 

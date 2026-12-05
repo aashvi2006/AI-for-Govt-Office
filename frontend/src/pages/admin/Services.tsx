@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { LoadingSpinner } from '../../components/LoadingSpinner';
@@ -9,6 +10,7 @@ import { formatCurrencyInr } from '../../utils/helpers';
 export function AdminServices() {
   const [services, setServices] = useState<GovernmentService[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const [code, setCode] = useState('');
@@ -23,19 +25,26 @@ export function AdminServices() {
     applicationService
       .getServices(false)
       .then(setServices)
+      .catch(err => setError(getErrorMessage(err, 'Unable to load services.')))
       .finally(() => setLoading(false));
   }, []);
 
   const handleToggleActive = async (service: GovernmentService) => {
-    const updated = await adminService.saveService({
-      ...service,
-      isActive: !service.isActive,
-    });
-    setServices((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+    setError(null);
+    try {
+      const updated = await adminService.saveService({
+        ...service,
+        isActive: !service.isActive,
+      });
+      setServices((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to update service.'));
+    }
   };
 
   const handleCreateService = async (e: FormEvent) => {
     e.preventDefault();
+    setError(null);
     setSaving(true);
     try {
       const newService: GovernmentService = {
@@ -61,6 +70,8 @@ export function AdminServices() {
       setName('');
       setDepartment('');
       setShortDescription('');
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to create service.'));
     } finally {
       setSaving(false);
     }
@@ -70,6 +81,7 @@ export function AdminServices() {
 
   return (
     <div>
+      {error && <div role="alert" className="alert alert-danger">{error}</div>}
       <div className="mb-4">
         <h1 className="h3 fw-bold mb-1">Government Service Configuration</h1>
         <p className="text-muted mb-0">

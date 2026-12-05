@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { LoadingSpinner } from '../../components/LoadingSpinner';
@@ -9,6 +10,7 @@ export function AdminRules() {
   const [services, setServices] = useState<GovernmentService[]>([]);
   const [rules, setRules] = useState<EligibilityRule[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const [serviceId, setServiceId] = useState('');
   const [ruleName, setRuleName] = useState('');
@@ -25,39 +27,55 @@ export function AdminRules() {
         setRules(rls);
         if (srvs[0]) setServiceId(srvs[0].id);
       })
+      .catch(err => setError(getErrorMessage(err, 'Unable to load eligibility rules.')))
       .finally(() => setLoading(false));
   }, []);
 
   const handleAddRule = async (e: FormEvent) => {
     e.preventDefault();
-    const saved = await adminService.saveRule({
-      id: `rule-${Date.now()}`,
-      serviceId,
-      ruleName: ruleName.trim(),
-      field: field.trim(),
-      operator,
-      value: value.trim(),
-      failureMessage: failureMessage.trim(),
-      severity,
-      isActive: true,
-    });
-    setRules((prev) => [...prev, saved]);
-    setRuleName('');
-    setValue('');
-    setFailureMessage('');
+    setError(null);
+    try {
+      const saved = await adminService.saveRule({
+        id: `rule-${Date.now()}`,
+        serviceId,
+        ruleName: ruleName.trim(),
+        field: field.trim(),
+        operator,
+        value: value.trim(),
+        failureMessage: failureMessage.trim(),
+        severity,
+        isActive: true,
+      });
+      setRules((prev) => [...prev, saved]);
+      setRuleName('');
+      setValue('');
+      setFailureMessage('');
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to save eligibility rule.'));
+    }
   };
 
   const handleToggleRule = async (rule: EligibilityRule) => {
-    const updated = await adminService.saveRule({
-      ...rule,
-      isActive: !rule.isActive,
-    });
-    setRules((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+    setError(null);
+    try {
+      const updated = await adminService.saveRule({
+        ...rule,
+        isActive: !rule.isActive,
+      });
+      setRules((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to update eligibility rule.'));
+    }
   };
 
   const handleDelete = async (ruleId: string) => {
-    await adminService.deleteRule(ruleId);
-    setRules((prev) => prev.filter((r) => r.id !== ruleId));
+    setError(null);
+    try {
+      await adminService.deleteRule(ruleId);
+      setRules((prev) => prev.filter((r) => r.id !== ruleId));
+    } catch (err) {
+      setError(getErrorMessage(err, 'Unable to delete record.'));
+    }
   };
 
   if (loading) return <LoadingSpinner message="Loading AI eligibility rules..." />;
@@ -66,6 +84,7 @@ export function AdminRules() {
 
   return (
     <div>
+      {error && <div role="alert" className="alert alert-danger">{error}</div>}
       <div className="mb-4">
         <h1 className="h3 fw-bold mb-1">Eligibility Rule Configuration</h1>
         <p className="text-muted mb-0">

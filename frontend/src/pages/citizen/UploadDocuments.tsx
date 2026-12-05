@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { apiClient } from '../../services/api';
@@ -18,10 +19,11 @@ export function UploadDocuments() {
   const [requirements, setRequirements] = useState<DocumentRequirement[]>([]);
   const [wallet,setWallet]=useState<WalletItem[]>([]);
   const [reusing,setReusing]=useState(false);
-  useEffect(()=>{void apiClient.get<WalletItem[]>('/wallet').then(r=>setWallet(r.data)).catch(()=>{});},[]);
+
   const [loading, setLoading] = useState(true);
   const [verifying, setVerifying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  useEffect(()=>{let active=true; void apiClient.get<WalletItem[]>('/wallet').then(r=>{if(active)setWallet(r.data);}).catch(err=>{if(active)setError(getErrorMessage(err, 'Unable to load saved wallet documents. You can still upload a new file.'));});return()=>{active=false;};},[]);
 
   const refreshData = useCallback(async () => {
     if (!applicationId) return;
@@ -43,7 +45,7 @@ export function UploadDocuments() {
         setRequirements(srvData.requirements);
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Unable to load application.');
+        if (active) setError(getErrorMessage(err, 'Unable to load application.'));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -79,7 +81,7 @@ export function UploadDocuments() {
       await applicationService.runAiVerification(application.id);
       navigate(`/citizen/applications/${application.id}/verification`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'AI verification failed.');
+      setError(getErrorMessage(err, 'AI verification failed.'));
     } finally {
       setVerifying(false);
     }
@@ -160,7 +162,7 @@ export function UploadDocuments() {
         const existingDoc = application.documents.find((d) => d.requirementId === req.id);
         return (
           <div key={req.id}>
-          {!existingDoc && wallet.filter(w=>w.documentType===req.documentType).map(w=><button key={w.id} className="btn btn-outline-primary btn-sm mb-2" disabled={reusing||verifying} onClick={async()=>{if(!window.confirm(`Reuse ${w.fileName} for this application? A copy will be shared with its reviewing officer.`))return;setReusing(true);setError(null);try{await apiClient.post(`/wallet/${w.id}/reuse`,{applicationId:application.id,requirementId:req.id,consent:true});await refreshData();}catch{setError('Reuse failed. Check the requirement or upload a new document.');}finally{setReusing(false);}}}>Reuse from wallet: {w.fileName}</button>)}
+          {!existingDoc && wallet.filter(w=>w.documentType===req.documentType).map(w=><button key={w.id} className="btn btn-outline-primary btn-sm mb-2" disabled={reusing||verifying} onClick={async()=>{if(!window.confirm(`Reuse ${w.fileName} for this application? A copy will be shared with its reviewing officer.`))return;setReusing(true);setError(null);try{await apiClient.post(`/wallet/${w.id}/reuse`,{applicationId:application.id,requirementId:req.id,consent:true});await refreshData();}catch(err){setError(getErrorMessage(err, 'Reuse failed. Check the requirement or upload a new document.'));}finally{setReusing(false);}}}>Reuse from wallet: {w.fileName}</button>)}
           <DocumentUpload
             key={req.id}
             requirement={req}

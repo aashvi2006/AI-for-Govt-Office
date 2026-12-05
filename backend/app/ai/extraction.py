@@ -1,7 +1,7 @@
 """Gemini extraction. If API is unavailable, return OCR text without fabricated fields."""
 import json
 
-def extract_structured(text, document_type, api_key=None, model='gemini-2.5-flash'):
+def extract_structured(text, document_type, api_key=None, model='gemini-3.5-flash-lite'):
     if not text.strip(): return {'fields':{},'notes':'No OCR text was available.'}
     if not api_key: return {'fields':{},'notes':'Gemini API key not configured; OCR text retained for manual review.'}
     try:

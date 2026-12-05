@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { LoadingSpinner } from '../../components/LoadingSpinner';
@@ -23,7 +24,7 @@ export function VerificationResults() {
         if (active) setApplication(app);
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Unable to load results.');
+        if (active) setError(getErrorMessage(err, 'Unable to load results.'));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -41,7 +42,7 @@ export function VerificationResults() {
       setApplication(res.application);
       setCorrections({});
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to run verification.');
+      setError(getErrorMessage(err, 'Failed to run verification.'));
     } finally {
       setRunning(false);
     }
@@ -53,7 +54,7 @@ export function VerificationResults() {
     try {
       const res = await applicationService.runAiVerification(application.id, {runId: application.aiReport.verificationRunId, corrections});
       setApplication(res.application); setCorrections({});
-    } catch (err) { setError(err instanceof Error ? err.message : 'Unable to confirm submission'); }
+    } catch (err) { setError(getErrorMessage(err, 'Unable to confirm submission')); }
     finally { setRunning(false); }
   };
   if (loading) return <LoadingSpinner message="Loading AI verification results..." />;

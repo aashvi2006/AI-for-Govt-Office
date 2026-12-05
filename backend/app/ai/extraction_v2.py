@@ -21,7 +21,7 @@ def validate_evidence(value, evidence, source_text):
         return evidence
     return None
 
-def extract_structured_v2(text, document_type, api_key=None, model='gemini-2.5-flash'):
+def extract_structured_v2(text, document_type, api_key=None, model='gemini-3.5-flash-lite'):
     text=text or ''
     if not text.strip():
         return {'fields':{},'field_details':{},'notes':'No OCR text was available.',

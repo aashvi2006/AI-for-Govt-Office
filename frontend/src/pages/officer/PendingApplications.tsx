@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { LoadingSpinner } from '../../components/LoadingSpinner';
@@ -23,7 +24,7 @@ export function PendingApplications() {
         if (active) setApplications(list);
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Unable to load queue.');
+        if (active) setError(getErrorMessage(err, 'Unable to load queue.'));
       })
       .finally(() => {
         if (active) setLoading(false);

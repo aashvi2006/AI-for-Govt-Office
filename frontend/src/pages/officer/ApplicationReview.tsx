@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -36,7 +37,7 @@ export function ApplicationReview() {
         }
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Unable to load case.');
+        if (active) setError(getErrorMessage(err, 'Unable to load case.'));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -72,7 +73,7 @@ export function ApplicationReview() {
       setApplication(updated);
       setFeedback(`Case ${updated.referenceNumber} updated to "${updated.status.replace('_', ' ')}".`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Decision submission failed.');
+      setError(getErrorMessage(err, 'Decision submission failed.'));
     } finally {
       setSubmitting(false);
     }

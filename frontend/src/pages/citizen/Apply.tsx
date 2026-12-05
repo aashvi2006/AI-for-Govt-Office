@@ -1,3 +1,4 @@
+import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -46,7 +47,7 @@ export function ApplyPage() {
         setFormData(buildDefaultFormData(initialService, user?.fullName));
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : 'Unable to load services.');
+        if (active) setError(getErrorMessage(err, 'Unable to load services.'));
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -81,7 +82,7 @@ export function ApplyPage() {
       });
       navigate(`/citizen/applications/${created.id}/documents`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create application.');
+      setError(getErrorMessage(err, 'Failed to create application.'));
     } finally {
       setSubmitting(false);
     }
