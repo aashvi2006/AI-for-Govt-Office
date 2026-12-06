@@ -1,7 +1,7 @@
 """Generate local-only demo configuration, preserving an existing .env."""
 from pathlib import Path
 import secrets
-p=Path(__file__).resolve().parents[1]/'.env'
+p = Path(__file__).resolve().parents[1]/'.env'
 if p.exists():
     print('Existing .env preserved.')
 else:

@@ -80,7 +80,16 @@ async def upload(
     documentType = form_value("documentType", "document_type")
     title = form_value("title")
     file = form.get("file")
-    missing = [name for name, value in (("applicationId", applicationId), ("requirementId", requirementId), ("documentType", documentType), ("title", title), ("file", file)) if value is None]
+    missing = [
+        name for name,
+        value in (
+            ("applicationId", applicationId),
+            ("requirementId", requirementId),
+            ("documentType", documentType),
+            ("title", title),
+            ("file", file)
+        ) if value is None
+    ]
     if missing:
         raise HTTPException(400, "Missing upload fields: " + ", ".join(missing))
     if not isinstance(file, UploadFile):
@@ -99,7 +108,10 @@ async def upload(
         Requirement.service_id == a.service_id,
     ).first()
     if not requirement:
-        raise HTTPException(400, "Document requirement does not belong to this application's service")
+        raise HTTPException(
+            400,
+            "Document requirement does not belong to this application's service"
+        )
     if documentType.strip().lower() != requirement.document_type.strip().lower():
         raise HTTPException(400, "Document type does not match the selected requirement")
 
@@ -115,17 +127,27 @@ async def upload(
     if suffix not in formats:
         raise HTTPException(400, "File format is not accepted for this requirement")
     try:
-        detected_mime, file_hash = validate_document(content, file.filename or "", file.content_type or "")
+        detected_mime, file_hash = validate_document(
+            content,
+            file.filename or "",
+            file.content_type or ""
+        )
     except DocumentValidationError as exc:
         raise HTTPException(400, str(exc)) from exc
 
     # Detect exact duplicates within this application using hashes of previously stored
     # documents. This avoids a schema migration for this initial hardening stage.
-    for existing in db.query(Document).filter(Document.application_id == a.id, Document.requirement_id != requirementId).all():
+    for existing in db.query(Document).filter(
+        Document.application_id == a.id,
+        Document.requirement_id != requirementId
+    ).all():
         try:
             with open(existing.file_path, "rb") as prior:
                 if __import__("hashlib").sha256(prior.read()).hexdigest() == file_hash:
-                    raise HTTPException(409, "An identical document is already uploaded to this application")
+                    raise HTTPException(
+                        409,
+                        "An identical document is already uploaded to this application"
+                    )
         except HTTPException:
             raise
         except OSError:
@@ -153,7 +175,11 @@ async def upload(
         )
         db.add(d)
         db.flush()
-        replaced = db.query(Document).filter(Document.application_id == a.id, Document.requirement_id == requirementId, Document.id != d.id).all()
+        replaced = db.query(Document).filter(
+            Document.application_id == a.id,
+            Document.requirement_id == requirementId,
+            Document.id != d.id
+        ).all()
         replaced_paths = [old.file_path for old in replaced]
         for old in replaced:
             db.delete(old)
@@ -202,7 +228,10 @@ def get_document_file(did: str, db: Session = Depends(get_db), user=Depends(curr
         raise HTTPException(404, "Document file not found")
     return FileResponse(
         str(stored), media_type=d.mime_type or "application/octet-stream",
-        filename=d.file_name, headers={"X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store"}
+        filename=d.file_name, headers={
+            "X-Content-Type-Options": "nosniff",
+            "Cache-Control": "private, no-store"
+        }
     )
 
 
@@ -244,7 +273,8 @@ def inspect(
         raise HTTPException(404, "Application not found")
     authorize_application_access(a, off)
     ensure_mutable(a)
-    if a.status != "under_officer_review": raise HTTPException(409, "Document inspection requires officer review")
+    if a.status != "under_officer_review":
+        raise HTTPException(409, "Document inspection requires officer review")
     allowed_statuses = {"pending", "verified", "rejected", "review"}
     if data.status not in allowed_statuses:
         raise HTTPException(400, "Invalid document inspection status")
@@ -257,7 +287,11 @@ def inspect(
     return out(d)
 
 @router.get("/{did}/indicators")
-def document_indicators(did: str, db: Session = Depends(get_db), user=Depends(role_required("officer", "admin"))):
+def document_indicators(
+    did: str,
+    db: Session = Depends(get_db),
+    user=Depends(role_required("officer", "admin"))
+):
     """Phase 9: advisory document indicators for an authorized officer/admin."""
     d = db.query(Document).filter(Document.id == did).first()
     if not d:
@@ -285,6 +319,12 @@ def document_indicators(did: str, db: Session = Depends(get_db), user=Depends(ro
                 ocr_text = item.get("ocrText", "") or ""
                 break
     result = analyze_document_indicators(str(stored), d.document_type, ocr_text)
-    db.add(AuditLog(actor_id=user.id, action="DOCUMENT_INDICATORS_VIEWED", target_type="document", target_id=d.id, details="Phase 9 advisory indicator analysis"))
+    db.add(AuditLog(
+        actor_id=user.id,
+        action="DOCUMENT_INDICATORS_VIEWED",
+        target_type="document",
+        target_id=d.id,
+        details="Phase 9 advisory indicator analysis"
+    ))
     db.commit()
     return result

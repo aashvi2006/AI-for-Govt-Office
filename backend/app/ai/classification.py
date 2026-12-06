@@ -11,13 +11,22 @@ PATTERNS = {
     'bank': r'bank statement|bank passbook',
 }
 def classify(text, expected):
-    matches=[(k,m.group()) for k,p in PATTERNS.items() if (m:=re.search(p,text or '',re.I))]
+    matches = [(k, m.group()) for k, p in PATTERNS.items() if (m := re.search(p, text or '', re.I))]
     # A generic identity label is less specific than a named identity document.
-    if any(k in ('aadhaar','pan') for k,_ in matches): matches=[(k,m) for k,m in matches if k!='identity']
-    predicted=matches[0][0] if len(matches)==1 else None
-    expected=(expected or '').casefold()
-    expected_group=next((k for k in PATTERNS if k in expected),None)
-    if expected_group is None and 'marksheet' in expected: expected_group='education'
-    if expected_group is None and 'address' in expected: expected_group='residence'
-    if 'identity' in expected and predicted in ('aadhaar','pan'): expected_group=predicted
-    return {'predicted':predicted,'expected':expected,'evidence':[m for _,m in matches], 'status':'unknown' if not predicted or not expected_group else 'match' if predicted==expected_group else 'mismatch'}
+    if any(k in ('aadhaar', 'pan') for k, _ in matches):
+        matches = [(k, m) for k, m in matches if k != 'identity']
+    predicted = matches[0][0] if len(matches) == 1 else None
+    expected = (expected or '').casefold()
+    expected_group = next((k for k in PATTERNS if k in expected), None)
+    if expected_group is None and 'marksheet' in expected:
+        expected_group = 'education'
+    if expected_group is None and 'address' in expected:
+        expected_group = 'residence'
+    if 'identity' in expected and predicted in ('aadhaar', 'pan'):
+        expected_group = predicted
+    return {
+        'predicted': predicted,
+        'expected': expected,
+        'evidence': [m for _, m in matches],
+        'status': 'unknown' if not predicted or not expected_group else 'match' if predicted == expected_group else 'mismatch'
+    }

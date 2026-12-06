@@ -22,7 +22,16 @@ def assign_available_officer(db, application):
     from sqlalchemy import func
     if application.assigned_officer_id:
         return
-    loads = db.query(Application.assigned_officer_id, func.count(Application.id).label("load")).filter(~Application.status.in_(FINAL_STATUSES)).group_by(Application.assigned_officer_id).subquery()
-    officer = db.query(User).outerjoin(loads, loads.c.assigned_officer_id == User.id).filter(User.role == "officer", User.status == "active").order_by(func.coalesce(loads.c.load, 0), User.id).first()
+    loads = db.query(
+        Application.assigned_officer_id,
+        func.count(Application.id).label("load")
+    ).filter(~Application.status.in_(FINAL_STATUSES)).group_by(Application.assigned_officer_id).subquery()
+    officer = db.query(User).outerjoin(
+        loads,
+        loads.c.assigned_officer_id == User.id
+    ).filter(
+        User.role == "officer",
+        User.status == "active"
+    ).order_by(func.coalesce(loads.c.load, 0), User.id).first()
     if officer:
         application.assigned_officer_id = officer.id

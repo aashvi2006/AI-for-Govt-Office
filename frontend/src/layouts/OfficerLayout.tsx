@@ -16,24 +16,24 @@ export function OfficerLayout() {
 
   return (
     <div className="min-vh-100 d-flex flex-column">
-      <Navbar
-        portalTitle="Government Officer Workbench"
-        onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
-      />
-      <div className="js-shell">
-        <Sidebar
-          items={officerNavItems}
-          sectionLabel="Officer Review"
-          isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
+        <Navbar
+            portalTitle="Government Officer Workbench"
+            onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
         />
-        <main className="js-main-content">
-          <div className="js-page-body container-fluid" style={{ maxWidth: 1360 }}>
-            <Outlet />
-          </div>
-          <Footer />
-        </main>
-      </div>
+        <div className="js-shell">
+            <Sidebar
+                items={officerNavItems}
+                sectionLabel="Officer Review"
+                isOpen={sidebarOpen}
+                onClose={() => setSidebarOpen(false)}
+            />
+            <main className="js-main-content">
+                <div className="js-page-body container-fluid" style={{ maxWidth: 1360 }}>
+                    <Outlet />
+                </div>
+                <Footer />
+            </main>
+        </div>
     </div>
   );
 }

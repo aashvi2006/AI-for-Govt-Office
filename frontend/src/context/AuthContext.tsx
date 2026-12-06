@@ -43,7 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         logout,
       }}
     >
-      {children}
+        {children}
     </AuthContext.Provider>
   );
 }

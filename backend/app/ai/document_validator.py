@@ -56,9 +56,11 @@ def validate_document(content: bytes, filename: str, declared_mime: str):
         try:
             from PIL import Image
             with Image.open(BytesIO(content)) as image:
-                if image.width * image.height > 40_000_000: raise ValueError('Image too large')
+                if image.width * image.height > 40_000_000:
+                    raise ValueError('Image too large')
                 image.verify()
-            with Image.open(BytesIO(content)) as image: image.load()
+            with Image.open(BytesIO(content)) as image:
+                image.load()
         except Exception as exc:
             raise DocumentValidationError('Image is corrupted or invalid.') from exc
     return detected, sha256(content).hexdigest()

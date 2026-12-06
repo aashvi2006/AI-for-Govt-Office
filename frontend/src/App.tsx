@@ -38,74 +38,75 @@ function RootRedirect() {
 
 export function App() {
   return (
-    <LanguageProvider><AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<RootRedirect />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-
-          {/* Citizen Portal */}
-          <Route
-            path="/citizen"
-            element={
+    <LanguageProvider>
+        <AuthProvider>
+            <BrowserRouter>
+                <Routes>
+                    <Route path="/" element={<RootRedirect />} />
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/register" element={<Register />} />
+                    {/* Citizen Portal */}
+                    <Route
+                        path="/citizen"
+                        element={
               <ProtectedRoute allowedRoles={['citizen']}>
-                <CitizenLayout />
-              </ProtectedRoute>
+                            <CitizenLayout />
+                        </ProtectedRoute>
             }
-          >
-            <Route index element={<Navigate to="dashboard" replace />} />
-            <Route path="dashboard" element={<CitizenDashboard />} />
-            <Route path="services" element={<CitizenServices />} />
-            <Route path="services/:serviceId" element={<ServiceDetails />} />
-            <Route path="apply" element={<ApplyPage />} />
-            <Route path="apply/:serviceId" element={<ApplyPage />} />
-            <Route path="applications/:applicationId/documents" element={<UploadDocuments />} />
-            <Route path="applications/:applicationId/verification" element={<VerificationResults />} />
-            <Route path="applications/:applicationId/track" element={<TrackApplication />} />
-            <Route path="track" element={<TrackApplication />} />
-            <Route path="assistant" element={<CitizenAssistant />} />
-            <Route path="wallet" element={<Wallet />} />
-          </Route>
-
-          {/* Government Officer Workbench */}
-          <Route
-            path="/officer"
-            element={
+                    >
+                        <Route index element={<Navigate to="dashboard" replace />} />
+                        <Route path="dashboard" element={<CitizenDashboard />} />
+                        <Route path="services" element={<CitizenServices />} />
+                        <Route path="services/:serviceId" element={<ServiceDetails />} />
+                        <Route path="apply" element={<ApplyPage />} />
+                        <Route path="apply/:serviceId" element={<ApplyPage />} />
+                        <Route path="applications/:applicationId/documents" element={<UploadDocuments />} />
+                        <Route
+                            path="applications/:applicationId/verification"
+                            element={<VerificationResults />}
+                        />
+                        <Route path="applications/:applicationId/track" element={<TrackApplication />} />
+                        <Route path="track" element={<TrackApplication />} />
+                        <Route path="assistant" element={<CitizenAssistant />} />
+                        <Route path="wallet" element={<Wallet />} />
+                    </Route>
+                    {/* Government Officer Workbench */}
+                    <Route
+                        path="/officer"
+                        element={
               <ProtectedRoute allowedRoles={['officer']}>
-                <OfficerLayout />
-              </ProtectedRoute>
+                            <OfficerLayout />
+                        </ProtectedRoute>
             }
-          >
-            <Route index element={<Navigate to="dashboard" replace />} />
-            <Route path="dashboard" element={<OfficerDashboard />} />
-            <Route path="pending" element={<PendingApplications />} />
-            <Route path="applications/:applicationId" element={<ApplicationReview />} />
-            <Route path="applications/:applicationId/documents" element={<DocumentInspection />} />
-          </Route>
-
-          {/* System Admin Console */}
-          <Route
-            path="/admin"
-            element={
+                    >
+                        <Route index element={<Navigate to="dashboard" replace />} />
+                        <Route path="dashboard" element={<OfficerDashboard />} />
+                        <Route path="pending" element={<PendingApplications />} />
+                        <Route path="applications/:applicationId" element={<ApplicationReview />} />
+                        <Route path="applications/:applicationId/documents" element={<DocumentInspection />} />
+                    </Route>
+                    {/* System Admin Console */}
+                    <Route
+                        path="/admin"
+                        element={
               <ProtectedRoute allowedRoles={['admin']}>
-                <AdminLayout />
-              </ProtectedRoute>
+                            <AdminLayout />
+                        </ProtectedRoute>
             }
-          >
-            <Route index element={<Navigate to="dashboard" replace />} />
-            <Route path="dashboard" element={<AdminDashboard />} />
-            <Route path="users" element={<AdminUsers />} />
-            <Route path="services" element={<AdminServices />} />
-            <Route path="document-requirements" element={<DocumentRequirementsPage />} />
-            <Route path="rules" element={<AdminRules />} />
-            <Route path="audit-logs" element={<AuditLogsPage />} />
-          </Route>
-
-          <Route path="*" element={<RootRedirect />} />
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider></LanguageProvider>
+                    >
+                        <Route index element={<Navigate to="dashboard" replace />} />
+                        <Route path="dashboard" element={<AdminDashboard />} />
+                        <Route path="users" element={<AdminUsers />} />
+                        <Route path="services" element={<AdminServices />} />
+                        <Route path="document-requirements" element={<DocumentRequirementsPage />} />
+                        <Route path="rules" element={<AdminRules />} />
+                        <Route path="audit-logs" element={<AuditLogsPage />} />
+                    </Route>
+                    <Route path="*" element={<RootRedirect />} />
+                </Routes>
+            </BrowserRouter>
+        </AuthProvider>
+    </LanguageProvider>
   );
 }
 

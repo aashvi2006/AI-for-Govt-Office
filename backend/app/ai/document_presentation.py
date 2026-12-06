@@ -14,7 +14,14 @@ def document_summary(document, report=None, form=None):
         field = canonical(key)
         original = form.get(field)
         left, right = normalize(value, field), normalize(original, field)
-        fields.append({'field': key, 'extractedValue': str(value), 'formValue': None if original is None else str(original), 'matches': left == right if left is not None and right is not None and report.get('classification', {}).get('status') == 'match' else None, 'confidence': None, 'evidence': detail.get('evidence')})
+        fields.append({
+            'field': key,
+            'extractedValue': str(value),
+            'formValue': None if original is None else str(original),
+            'matches': left == right if left is not None and right is not None and report.get('classification', {}).get('status') == 'match' else None,
+            'confidence': None,
+            'evidence': detail.get('evidence')
+        })
     if not report:
         state, notes = 'pending', 'Uploaded. Run the AI check to process this document.'
     elif report.get('ocrStatus') != 'completed' or report.get('extractionStatus') != 'validated':
@@ -23,4 +30,10 @@ def document_summary(document, report=None, form=None):
         state, notes = 'review', 'Scan completed; document type or extracted information requires review.'
     else:
         state, notes = 'scan_completed', 'Evidence-backed fields extracted. Officer verification is still required.'
-    return {'status': document.status, 'processingStatus': state, 'aiConfidence': None, 'aiNotes': notes, 'extractedFields': fields}
+    return {
+        'status': document.status,
+        'processingStatus': state,
+        'aiConfidence': None,
+        'aiNotes': notes,
+        'extractedFields': fields
+    }

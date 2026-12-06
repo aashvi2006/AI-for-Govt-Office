@@ -36,80 +36,78 @@ export function AuditLogsPage() {
 
   return (
     <div>
-      {error && <div role="alert" className="alert alert-danger">{error}</div>}
-      <div className="mb-4">
-        <h1 className="h3 fw-bold mb-1">System Audit Logs</h1>
-        <p className="text-muted mb-0">
+        {error && <div role="alert" className="alert alert-danger">{error}</div>}
+        <div className="mb-4">
+            <h1 className="h3 fw-bold mb-1">System Audit Logs</h1>
+            <p className="text-muted mb-0">
           Immutable compliance trail of logins, AI checks, officer decisions, and policy changes.
         </p>
-      </div>
-
-      <div className="js-card p-3 mb-4">
-        <div className="row g-3 align-items-center">
-          <div className="col-md-6">
-            <input
-              type="text"
-              className="form-control"
-              placeholder="Search actor, action, target ID, or details..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
-          </div>
-          <div className="col-md-3">
-            <select
-              className="form-select"
-              value={severityFilter}
-              onChange={(e) =>
+        </div>
+        <div className="js-card p-3 mb-4">
+            <div className="row g-3 align-items-center">
+                <div className="col-md-6">
+                    <input
+                        type="text"
+                        className="form-control"
+                        placeholder="Search actor, action, target ID, or details..."
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+                </div>
+                <div className="col-md-3">
+                    <select
+                        className="form-select"
+                        value={severityFilter}
+                        onChange={(e) =>
                 setSeverityFilter(e.target.value as 'all' | AuditLog['severity'])
               }
-            >
-              <option value="all">All Severities</option>
-              <option value="info">Info</option>
-              <option value="warning">Warning</option>
-              <option value="critical">Critical</option>
-            </select>
-          </div>
-          <div className="col-md-3 text-md-end small text-muted">
+                    >
+                        <option value="all">All Severities</option>
+                        <option value="info">Info</option>
+                        <option value="warning">Warning</option>
+                        <option value="critical">Critical</option>
+                    </select>
+                </div>
+                <div className="col-md-3 text-md-end small text-muted">
             {filtered.length} events recorded
           </div>
+            </div>
         </div>
-      </div>
-
-      <div className="js-card overflow-hidden">
-        <div className="table-responsive">
-          <table className="table table-hover align-middle mb-0">
-            <thead>
-              <tr>
-                <th>Timestamp</th>
-                <th>Actor</th>
-                <th>Action</th>
-                <th>Target</th>
-                <th>Details</th>
-                <th>Severity</th>
-                <th>IP</th>
-              </tr>
-            </thead>
-            <tbody>
-              {filtered.map((log) => (
+        <div className="js-card overflow-hidden">
+            <div className="table-responsive">
+                <table className="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Actor</th>
+                            <th>Action</th>
+                            <th>Target</th>
+                            <th>Details</th>
+                            <th>Severity</th>
+                            <th>IP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {filtered.map((log) => (
                 <tr key={log.id}>
-                  <td className="small text-muted text-nowrap">
-                    {formatDateTime(log.timestamp)}
-                  </td>
-                  <td>
-                    <div className="fw-semibold small">{log.actorName}</div>
-                    <div className="text-muted text-uppercase" style={{ fontSize: '0.7rem' }}>
-                      {log.actorRole}
-                    </div>
-                  </td>
-                  <td>
-                    <span className="font-mono-code badge bg-light text-dark border">
-                      {log.action}
-                    </span>
-                  </td>
-                  <td className="font-mono-code small text-primary">{log.targetId}</td>
-                  <td className="small text-secondary">{log.details}</td>
-                  <td>
-                    <span
+                            <td className="small text-muted text-nowrap">
+                                {formatDateTime(log.timestamp)}
+                            </td>
+                            <td>
+                                <div className="fw-semibold small">{log.actorName}</div>
+                                <div className="text-muted text-uppercase" style={{ fontSize: '0.7rem' }}>
+                                    {log.actorRole}
+                                </div>
+                            </td>
+                            <td>
+                                <span className="font-mono-code badge bg-light text-dark border">
+                                    {log.action}
+                                </span>
+                            </td>
+                            <td className="font-mono-code small text-primary">{log.targetId}</td>
+                            <td className="small text-secondary">{log.details}</td>
+                            <td>
+                                <span
                       className={`badge ${
                         log.severity === 'critical'
                           ? 'bg-danger-subtle text-danger'
@@ -118,16 +116,16 @@ export function AuditLogsPage() {
                             : 'bg-info-subtle text-info-emphasis'
                       }`}
                     >
-                      {log.severity}
-                    </span>
-                  </td>
-                  <td className="font-mono-code small text-muted">{log.ipAddress}</td>
-                </tr>
+                                    {log.severity}
+                                </span>
+                            </td>
+                            <td className="font-mono-code small text-muted">{log.ipAddress}</td>
+                        </tr>
               ))}
-            </tbody>
-          </table>
+                    </tbody>
+                </table>
+            </div>
         </div>
-      </div>
     </div>
   );
 }

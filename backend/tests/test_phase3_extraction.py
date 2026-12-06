@@ -9,11 +9,11 @@ def test_normalization():
     assert normalize_value(None) is None
 
 def test_evidence_requires_literal_source():
-    source='Name: Ravi Kumar'
-    assert validate_evidence('Ravi Kumar','Name: Ravi Kumar',source) == 'Name: Ravi Kumar'
-    assert validate_evidence('Ravi Kumar','Ravi is named here',source) is None
+    source = 'Name: Ravi Kumar'
+    assert validate_evidence('Ravi Kumar', 'Name: Ravi Kumar', source) == 'Name: Ravi Kumar'
+    assert validate_evidence('Ravi Kumar', 'Ravi is named here', source) is None
 
 def test_missing_api_key_is_safe():
-    result=extract_structured_v2('some source text','identity',None)
-    assert result['status']=='not_extracted'
-    assert result['fields']=={}
+    result = extract_structured_v2('some source text', 'identity', None)
+    assert result['status'] == 'not_extracted'
+    assert result['fields'] == {}

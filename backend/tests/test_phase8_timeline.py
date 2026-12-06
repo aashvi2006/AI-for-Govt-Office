@@ -20,10 +20,14 @@ class FakeDB:
         self.docs, self.runs, self.logs, self.users = docs, runs, logs, users
     def query(self, model):
         name = getattr(model, "__name__", "")
-        if name == "Document": return FakeQuery(self.docs)
-        if name == "VerificationRun": return FakeQuery(self.runs)
-        if name == "AuditLog": return FakeQuery(self.logs)
-        if name == "User": return FakeQuery(self.users)
+        if name == "Document":
+            return FakeQuery(self.docs)
+        if name == "VerificationRun":
+            return FakeQuery(self.runs)
+        if name == "AuditLog":
+            return FakeQuery(self.logs)
+        if name == "User":
+            return FakeQuery(self.users)
         return FakeQuery([])
 
 
@@ -32,9 +36,23 @@ def test_timeline_includes_document_verification_and_review_events_in_order():
     uploaded = datetime(2026, 1, 2, tzinfo=timezone.utc)
     verified = datetime(2026, 1, 3, tzinfo=timezone.utc)
     app = SimpleNamespace(id="app-1", submitted_at=created)
-    doc = SimpleNamespace(id="doc-1", uploaded_at=uploaded, title="Identity document", document_type="identity")
-    review = {"reviewedAt": "2026-01-04T00:00:00+00:00", "reviewNote": "Reviewed", "reviewedCount": 1}
-    run = SimpleNamespace(id="run-1", created_at=verified, overall_outcome="review_required", report={"humanReview": review, "recommendedAction": "manual_review"})
+    doc = SimpleNamespace(
+        id="doc-1",
+        uploaded_at=uploaded,
+        title="Identity document",
+        document_type="identity"
+    )
+    review = {
+        "reviewedAt": "2026-01-04T00:00:00+00:00",
+        "reviewNote": "Reviewed",
+        "reviewedCount": 1
+    }
+    run = SimpleNamespace(
+        id="run-1",
+        created_at=verified,
+        overall_outcome="review_required",
+        report={"humanReview": review, "recommendedAction": "manual_review"}
+    )
     db = FakeDB([doc], [run], [], [])
 
     timeline = _timeline_for_application(db, app)

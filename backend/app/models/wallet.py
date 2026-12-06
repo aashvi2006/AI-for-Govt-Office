@@ -6,7 +6,7 @@ from app.db.database import Base
 
 class WalletDocument(Base):
     __tablename__ = 'wallet_documents'
-    __table_args__ = (UniqueConstraint('citizen_id','sha256','document_type'),)
+    __table_args__ = (UniqueConstraint('citizen_id', 'sha256', 'document_type'),)
     id: Mapped[str] = mapped_column(String, primary_key=True, default=uid)
     citizen_id: Mapped[str] = mapped_column(ForeignKey('users.id'), index=True)
     source_document_id: Mapped[str] = mapped_column(String)

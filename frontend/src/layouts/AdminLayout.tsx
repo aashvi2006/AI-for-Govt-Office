@@ -19,24 +19,24 @@ export function AdminLayout() {
 
   return (
     <div className="min-vh-100 d-flex flex-column">
-      <Navbar
-        portalTitle="System Administration Console"
-        onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
-      />
-      <div className="js-shell">
-        <Sidebar
-          items={adminNavItems}
-          sectionLabel="Administration"
-          isOpen={sidebarOpen}
-          onClose={() => setSidebarOpen(false)}
+        <Navbar
+            portalTitle="System Administration Console"
+            onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
         />
-        <main className="js-main-content">
-          <div className="js-page-body container-fluid" style={{ maxWidth: 1380 }}>
-            <Outlet />
-          </div>
-          <Footer />
-        </main>
-      </div>
+        <div className="js-shell">
+            <Sidebar
+                items={adminNavItems}
+                sectionLabel="Administration"
+                isOpen={sidebarOpen}
+                onClose={() => setSidebarOpen(false)}
+            />
+            <main className="js-main-content">
+                <div className="js-page-body container-fluid" style={{ maxWidth: 1380 }}>
+                    <Outlet />
+                </div>
+                <Footer />
+            </main>
+        </div>
     </div>
   );
 }
