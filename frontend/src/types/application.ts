@@ -39,6 +39,8 @@ export interface AIVerificationReport {
 export interface VerificationDocumentReport {
     documentId: string;
     documentType?: string;
+    classification?: { predicted?: string | null; evidence?: string[]; status?: string };
+    feedback?: Array<{ field: string; status: string; message: string }>;
     ocrEngine?: string;
     ocrStatus?: string;
     ocrFlags?: string[];
@@ -52,6 +54,8 @@ export interface VerificationDocumentReport {
     fields?: Record<string, unknown>;
     fieldDetails?: Record<string, {
         evidence?: string;
+        value?: unknown;
+        pages?: number[];
         confidence?: number;
         page?: number;
         evidence_valid?: boolean;

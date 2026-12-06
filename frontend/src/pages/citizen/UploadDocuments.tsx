@@ -167,7 +167,7 @@ export function UploadDocuments() {
         {requirements.map((req) => {
             const existingDoc = application.documents.find((d) => d.requirementId === req.id);
             return (<div key={req.id}>
-            {!existingDoc && wallet.filter(w => w.documentType === req.documentType).map(w => <button
+            {!existingDoc && wallet.filter(w => w.compatibleTypes?.includes(req.documentType)).map(w => <button
                 key={w.id}
                 className="btn btn-outline-primary btn-sm mb-2"
                 disabled={reusing || verifying}
@@ -187,7 +187,7 @@ export function UploadDocuments() {
                         setReusing(false);
                     }
                 }}
-            >Reuse from wallet: {w.fileName}</button>)}
+            >Reuse from vault: {w.fileName}</button>)}
             <DocumentUpload
                 key={req.id}
                 requirement={req}

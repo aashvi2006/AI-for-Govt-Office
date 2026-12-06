@@ -1,6 +1,7 @@
 """Document processing pipeline with Phase 12 bounded hash-based caching and telemetry."""
 import time
 from app.ai.classification import classify
+from app.ai.vault_review import review_document
 from app.ai.ocr_v2 import process_document
 from app.ai.extraction_v2 import extract_structured_v2, PROMPT_VERSION
 from app.ai.rules_engine import evaluate_rules
@@ -17,7 +18,7 @@ def run_document_pipeline(document, api_key=None, model='gemini-3.5-flash-lite')
     content_hash = None
     try:
         content_hash = document_sha256(document.file_path)
-        okey = ocr_key(content_hash, document.mime_type, "eng")
+        okey = ocr_key(content_hash, document.mime_type, "eng", "ocr-v3-vault")
         ocr = get_ocr_cache(okey)
         if ocr is None:
             t = time.perf_counter()
@@ -27,12 +28,13 @@ def run_document_pipeline(document, api_key=None, model='gemini-3.5-flash-lite')
                 put_ocr_cache(okey, ocr)
         text = ocr.get('text', '')
         classification = classify(text, document.document_type)
-        ekey = extraction_key(content_hash, document.document_type, model, PROMPT_VERSION)
+        extraction_type = classification.get('predicted') or document.document_type
+        ekey = extraction_key(content_hash, extraction_type, model, PROMPT_VERSION)
         extraction = get_extraction_cache(ekey)
         if extraction is None:
             ai_call = bool(api_key and text.strip())
             t = time.perf_counter()
-            extraction = extract_structured_v2(text, document.document_type, api_key, model)
+            extraction = extract_structured_v2(text, extraction_type, api_key, model)
             extract_elapsed = (time.perf_counter()-t)*1000
             if extraction.get("status") == "validated":
                 put_extraction_cache(ekey, extraction)
@@ -61,6 +63,7 @@ def run_document_pipeline(document, api_key=None, model='gemini-3.5-flash-lite')
             'ocr_latency_ms': round(ocr_elapsed, 2),
             'extraction_latency_ms': round(extract_elapsed, 2)
         }
+        result["feedback"] = review_document(result)
         record_pipeline(
             total_ms=(time.perf_counter()-start)*1000,
             ocr_ms=ocr_elapsed,

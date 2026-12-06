@@ -31,7 +31,7 @@ def ocr_image_bytes(content: bytes, language="eng", page_number=1):
                 processed.save(image_path, format="PNG")
                 text = run_tesseract(image_path, language)
         tm = text_quality(text)
-        return {"page": page_number, "text": text, "engine": "tesseract_preprocessed", "status": "completed",
+        return {"page": page_number, "text": text, "engine": "tesseract_preprocessed", "status": "completed" if text.strip() else "failed",
                 "image_quality": im_metrics, "text_quality": tm, "flags": quality_flags(im_metrics, tm), "error": None}
     except Exception as exc:
         return {"page": page_number, "text": "", "engine": "tesseract_preprocessed", "status": "failed",

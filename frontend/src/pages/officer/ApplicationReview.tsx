@@ -2,6 +2,7 @@ import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { ApplicationDocumentScan } from '../../components/DocumentScanReport';
 import { LoadingSpinner } from '../../components/LoadingSpinner';
 import { StatusBadge } from '../../components/StatusBadge';
 import { applicationService } from '../../services/applicationService';
@@ -197,6 +198,7 @@ export function ApplicationReview() {
                                 {docReport.extractionStatus && <div className="small text-muted">Extraction: {docReport.extractionStatus}</div>}
                                 {docReport.ocrFlags?.length ? <div className="small text-warning-emphasis mt-2">Quality flags: {docReport.ocrFlags.join(', ')}</div> : null}
                                 {docReport.notes && <div className={`small mt-2 ${failed ? 'text-danger' : 'text-muted'}`}>{docReport.notes}</div>}
+                                <details className="mt-2"><summary>Full document text and AI feedback</summary><ApplicationDocumentScan report={docReport}/></details>
                                 {uploaded && <Link
                                     className="small d-inline-block mt-2"
                                     to={`/officer/applications/${application.id}/documents`}

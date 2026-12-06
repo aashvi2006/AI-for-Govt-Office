@@ -14,3 +14,6 @@ google-genai
 pypdf
 Pillow
 packaging==24.2
+pytest
+pytest-asyncio
+httpx

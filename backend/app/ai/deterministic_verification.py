@@ -11,7 +11,8 @@ ALIASES = {
     'document_number': {'document_number', 'id_number'},
     'aadhaar_number': {'aadhaar_number', 'aadhaar', 'aadhar_number', 'aadhar'},
     'pan_number': {'pan_number', 'pan'},
-    'income_amount': {'income_amount', 'annual_income', 'income'},
+    'income_amount': {'income_amount', 'annual_income', 'income', 'annual_family_income', 'family_income'},
+    'issue_date': {'issue_date', 'date_of_issue', 'certificate_issue_date', 'income_certificate_issue_date'},
     'account_number': {'account_number', 'bank_account_number'},
     'ifsc': {'ifsc', 'ifsc_code'},
 }
@@ -38,7 +39,7 @@ def normalize(value, field):
     if field in {'full_name', 'address'}:
         return ' '.join(''.join(c if c.isalnum() or unicodedata.category(c).startswith('M') else ' ' for c in s).split())
     if field in {'date_of_birth', 'issue_date', 'expiry_date'}:
-        for fmt in ('%Y-%m-%d', '%d/%m/%Y', '%d-%m-%Y', '%d.%m.%Y'):
+        for fmt in ('%Y-%m-%d', '%d/%m/%Y', '%d-%m-%Y', '%d.%m.%Y', '%d %B %Y', '%d %b %Y'):
             try:
                 return datetime.strptime(s, fmt).date().isoformat()
             except ValueError:
@@ -46,6 +47,7 @@ def normalize(value, field):
         return None
     if field == 'income_amount':
         s = re.sub(r'^(?:₹|inr|rs\.?)\s*', '', s).replace(',', '').strip()
+        s = re.sub(r'\s*/-$', '', s).strip()
         try:
             n = Decimal(s)
             return format(n.normalize(), 'f') if n.is_finite() else None

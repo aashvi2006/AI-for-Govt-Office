@@ -27,9 +27,17 @@ DOCUMENT_FIELDS = {
     ],
     'residence': ['full_name', 'address', 'issue_date', 'issuer'],
     'caste': ['full_name', 'category', 'document_number', 'issuer', 'issue_date'],
-    'education': ['full_name', 'institution', 'qualification', 'document_number', 'issue_date'],
+    'education': ['full_name', 'institution', 'qualification', 'document_number', 'issue_date', 'roll_number', 'exam_year', 'total_marks', 'maximum_marks', 'percentage', 'grade', 'result'],
     'bank': ['account_holder', 'account_number', 'ifsc', 'bank_name'],
-    'default': ['full_name', 'document_number', 'date_of_birth', 'address', 'issue_date', 'issuer'],
+    'passport': ['full_name', 'document_number', 'date_of_birth', 'nationality', 'issue_date', 'expiry_date', 'issuer'],
+    'driving_licence': ['full_name', 'document_number', 'date_of_birth', 'address', 'issue_date', 'expiry_date', 'vehicle_class', 'issuer'],
+    'birth': ['full_name', 'date_of_birth', 'place_of_birth', 'father_name', 'mother_name', 'document_number', 'issue_date', 'issuer'],
+    'ration': ['full_name', 'document_number', 'address', 'category', 'issue_date'],
+    'voter': ['full_name', 'document_number', 'date_of_birth', 'address'],
+    'disability': ['full_name', 'document_number', 'issue_date', 'expiry_date', 'issuer'],
+    'utility': ['full_name', 'address', 'document_number', 'billing_period', 'amount_due', 'issue_date'],
+    'employment': ['full_name', 'employer', 'designation', 'income_amount', 'income_period', 'issue_date'],
+    'default': ['full_name', 'document_number', 'date_of_birth', 'address', 'issue_date', 'issuer', 'expiry_date', 'institution', 'qualification', 'income_amount', 'income_period'],
 }
 
 def expected_fields(document_type: str):

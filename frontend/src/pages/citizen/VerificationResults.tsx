@@ -1,6 +1,7 @@
 import { getErrorMessage } from '../../utils/errorMessages';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { ApplicationDocumentScan } from '../../components/DocumentScanReport';
 import { LoadingSpinner } from '../../components/LoadingSpinner';
 import { StatusBadge } from '../../components/StatusBadge';
 import { applicationService } from '../../services/applicationService';
@@ -37,6 +38,20 @@ export function VerificationResults() {
             active = false;
         };
     }, [applicationId]);
+    const processing = application?.status === 'ai_verifying';
+    useEffect(() => {
+        if (!applicationId || !processing || running) return;
+        let active = true;
+        let fetching = false;
+        const timer = window.setInterval(async () => {
+            if (fetching) return;
+            fetching = true;
+            try { const result = await applicationService.getApplicationById(applicationId); if (active) setApplication(result); }
+            catch (err) { if (active) setError(getErrorMessage(err, 'Unable to refresh verification.')); }
+            finally { fetching = false; }
+        }, 3000);
+        return () => { active = false; window.clearInterval(timer); };
+    }, [applicationId, processing, running]);
     const handleRerun = async () => {
         if (!application)
             return;
@@ -126,6 +141,7 @@ export function VerificationResults() {
             </div>
         </div>
         {error && <div role="alert" className="alert alert-danger">{error}</div>}
+        {processing && <div role="status" className="alert alert-info">Verification is in progress. Results refresh automatically.</div>}
         {report?.processingStatus === 'processing_failed' && <div role="alert" className="alert alert-warning">Some automated checks could not complete. Manual review is required.</div>}
         {report?.submissionPending && ['documents_pending', 'action_required'].includes(application.status) && (<section className="js-card p-4 mb-4">
             <h2 className="h5">Review your information before submission</h2>
@@ -157,7 +173,7 @@ export function VerificationResults() {
             </div>)}
             <button
                 className="btn btn-gov-primary"
-                disabled={running || report.missingDocuments.length > 0}
+                disabled={running || processing || report.missingDocuments.length > 0}
                 onClick={() => void confirmSubmission()}
             >Confirm information and submit for officer review</button>
         </section>)}
@@ -171,7 +187,7 @@ export function VerificationResults() {
                 type="button"
                 className="btn btn-gov-primary"
                 onClick={() => void handleRerun()}
-                disabled={running}
+                disabled={running || processing}
             >
             Run AI Verification Now
           </button>
@@ -265,6 +281,7 @@ export function VerificationResults() {
                 {passed.map(f => <div key={f.id} className="small text-success mb-2">✓ {f.title}: {f.description}</div>)}
                 {!passed.length && <p className="text-muted mb-0">No passed checks recorded.</p>}
             </div>
+            {(report.documents || []).map(d => <section key={d.documentId} className="js-card p-4 mb-3"><h2 className="h5">{application.documents.find(x => x.id === d.documentId)?.title || d.documentType || 'Document'} — AI review</h2><ApplicationDocumentScan report={d}/></section>)}
             <div className="js-card p-4">
                 <h2 className="h5 fw-bold mb-3">Document OCR Verification Matrix</h2>
                 <div className="table-responsive">

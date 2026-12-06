@@ -15,7 +15,7 @@ export function CitizenLayout() {
         { to: '/citizen/apply', label: t.apply, icon: 'bi-file-earmark-plus' },
         { to: '/citizen/track', label: t.track, icon: 'bi-signpost-split' },
         { to: '/citizen/assistant', label: t.assistant, icon: 'bi-chat-dots' },
-        { to: '/citizen/wallet', label: language === 'hi' ? 'दस्तावेज़ वॉलेट' : 'Document wallet', icon: 'bi-folder-check' },
+        { to: '/citizen/wallet', label: language === 'hi' ? 'दस्तावेज़ वॉलेट' : 'Document vault', icon: 'bi-folder-check' },
     ];
     return (<div className="min-vh-100 d-flex flex-column">
         <Navbar portalTitle={t.portal} onToggleSidebar={() => setSidebarOpen((prev) => !prev)}/>

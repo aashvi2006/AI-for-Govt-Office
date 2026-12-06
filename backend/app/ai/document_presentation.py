@@ -26,7 +26,7 @@ def document_summary(document, report=None, form=None):
         state, notes = 'pending', 'Uploaded. Run the AI check to process this document.'
     elif report.get('ocrStatus') != 'completed' or report.get('extractionStatus') != 'validated':
         state, notes = 'processing_failed', ('OCR could not read the document completely.' if report.get('ocrStatus') != 'completed' else report.get('notes') or 'Automated processing incomplete; officer review required.')
-    elif report.get('classification', {}).get('status') != 'match' or not fields or any(f['matches'] is False for f in fields):
+    elif report.get('classification', {}).get('status') != 'match' or not fields or any(f['matches'] is False for f in fields) or any(f.get('status') in ('review', 'missing', 'processing_failed') for f in report.get('feedback', [])):
         state, notes = 'review', 'Scan completed; document type or extracted information requires review.'
     else:
         state, notes = 'scan_completed', 'Evidence-backed fields extracted. Officer verification is still required.'

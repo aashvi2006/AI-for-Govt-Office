@@ -142,6 +142,7 @@ def verify(aid: str, db: Session, user, job=None):
             'documentHashPrefix': result.get('document_hash_prefix'),
             'ocrLatencyMs': result.get('ocr_latency_ms'),
             'extractionLatencyMs': result.get('extraction_latency_ms'),
+            'feedback': result.get('feedback', []),
             'notes': result.get('notes', '')
         })
     if document_ids:
