@@ -7,16 +7,41 @@ import { formatFileSize } from '../utils/helpers';
 import { LoadingSpinner } from './LoadingSpinner';
 import { StatusBadge } from './StatusBadge';
 import { apiClient } from '../services/api';
+import { Link } from 'react-router-dom';
 interface DocumentUploadProps {
     requirement: DocumentRequirement;
     existingDocument?: UploadedDocument;
     onUpload: (requirement: DocumentRequirement, file: File) => Promise<void>;
     onRemove?: (documentId: string) => Promise<void>;
+    disabled?: boolean;
+    vaultOptions?: { id: string; fileName: string; officerReviewed: boolean }[];
+    vaultScanning?: boolean;
+    onRefreshVault?: () => Promise<void>;
+    onReuse?: (walletId: string) => Promise<void>;
 }
-export function DocumentUpload({ requirement, existingDocument, onUpload, onRemove, }: DocumentUploadProps) {
+export function DocumentUpload({ requirement, existingDocument, onUpload, onRemove, disabled = false, vaultOptions = [], vaultScanning, onRefreshVault, onReuse }: DocumentUploadProps) {
     const inputRef = useRef<HTMLInputElement | null>(null);
     const [isDragging, setIsDragging] = useState(false);
     const [uploading, setUploading] = useState(false);
+    const [selectedVault, setSelectedVault] = useState('');
+    const [reusing, setReusing] = useState(false);
+    const [refreshingVault, setRefreshingVault] = useState(false);
+    const busy = uploading || reusing || disabled;
+    const selectedItem = vaultOptions.find(w => w.id === selectedVault);
+    const handleReuse = async () => {
+        if (!selectedItem || !onReuse || busy) return;
+        if (!window.confirm(`${existingDocument ? 'Replace this attachment with' : 'Attach'} ${selectedItem.fileName} for ${requirement.title}? A copy will be shared with the reviewing officer.`)) return;
+        setError(null);
+        setReusing(true);
+        try {
+            await onReuse(selectedItem.id);
+            setSelectedVault('');
+        } catch (err) {
+            setError(getErrorMessage(err, 'Unable to attach this vault document. Check compatibility and try again.'));
+        } finally {
+            setReusing(false);
+        }
+    };
     const [error, setError] = useState<string | null>(null);
     const [showPreview, setShowPreview] = useState(false);
     const [securePreviewUrl, setSecurePreviewUrl] = useState<string | null>(null);
@@ -51,6 +76,7 @@ export function DocumentUpload({ requirement, existingDocument, onUpload, onRemo
         };
     }, [showPreview, existingDocument?.id]);
     const handleFile = async (file: File) => {
+        if (busy) return;
         setError(null);
         const maxBytes = requirement.maxSizeMb * 1024 * 1024;
         if (file.size > maxBytes) {
@@ -137,7 +163,7 @@ export function DocumentUpload({ requirement, existingDocument, onUpload, onRemo
                         type="button"
                         className="btn btn-sm btn-outline-secondary"
                         onClick={() => inputRef.current?.click()}
-                        disabled={uploading}
+                        disabled={busy}
                     >
                 <i className="bi bi-arrow-repeat me-1"/>
                 Replace
@@ -149,7 +175,7 @@ export function DocumentUpload({ requirement, existingDocument, onUpload, onRemo
                             setError(null);
                             void onRemove(existingDocument.id).catch(err => setError(getErrorMessage(err, 'Unable to remove document.')));
                         }}
-                        disabled={uploading}
+                        disabled={busy}
                     >
                         <i className="bi bi-trash"/>
                     </button>)}
@@ -176,7 +202,7 @@ export function DocumentUpload({ requirement, existingDocument, onUpload, onRemo
             </div>)}
         </div>) : (<div
             className={`js-dropzone ${isDragging ? 'dragging' : ''}`}
-            onClick={() => !uploading && inputRef.current?.click()}
+            onClick={() => !busy && inputRef.current?.click()}
             onDragOver={(e) => {
                 e.preventDefault();
                 setIsDragging(true);
@@ -186,7 +212,7 @@ export function DocumentUpload({ requirement, existingDocument, onUpload, onRemo
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ')
+                if (!busy && (e.key === 'Enter' || e.key === ' '))
                     inputRef.current?.click();
             }}
         >
@@ -200,11 +226,34 @@ export function DocumentUpload({ requirement, existingDocument, onUpload, onRemo
               </div>
             </>)}
         </div>)}
+        {onReuse && <div className="border rounded-3 p-3 mt-3">
+            <div className="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2">
+                <div className="fw-semibold"><i className="bi bi-folder-check me-2"/>Select from Document Vault</div>
+                <div className="d-flex gap-2 align-items-center">
+                    <Link to="/citizen/wallet" target="_blank" rel="noopener noreferrer" className="small">Open vault</Link>
+                    {onRefreshVault && <button type="button" className="btn btn-sm btn-outline-secondary" disabled={busy || refreshingVault} onClick={async () => {
+                        setRefreshingVault(true);
+                        try { await onRefreshVault(); setError(null); }
+                        catch (err) { setError(getErrorMessage(err, 'Unable to refresh vault documents.')); }
+                        finally { setRefreshingVault(false); }
+                    }}>Refresh</button>}
+                </div>
+            </div>
+            <div className="d-flex flex-column flex-sm-row gap-2">
+                <select aria-label={`Vault document for ${requirement.title}`} className="form-select" value={selectedItem?.id || ''} disabled={busy || !vaultOptions.length} onChange={e => setSelectedVault(e.target.value)}>
+                    <option value="">{vaultOptions.length ? 'Choose a compatible document' : 'No compatible vault documents yet'}</option>
+                    {vaultOptions.map(w => <option key={w.id} value={w.id}>{w.fileName}{w.officerReviewed ? ' (previous officer review)' : ' (AI screened)'}</option>)}
+                </select>
+                <button type="button" className="btn btn-outline-primary text-nowrap" disabled={busy || !selectedItem} onClick={() => void handleReuse()}>{reusing ? 'Attaching…' : existingDocument ? 'Replace from vault' : 'Use document'}</button>
+            </div>
+            <div className="small text-secondary mt-2">{vaultScanning ? 'Vault scans are in progress. Compatible documents will appear after processing.' : 'A document may be used for multiple requirements when it matches each one. Each attachment receives its own application review.'}</div>
+        </div>}
         <input
             ref={inputRef}
             type="file"
             className="d-none"
-            accept=".pdf,.jpg,.jpeg,.png"
+            accept={requirement.acceptedFormats.flatMap(f => f.toLowerCase().replace(/^\./, '') === 'jpg' ? ['.jpg', '.jpeg'] : ['.' + f.replace(/^\./, '')]).join(',')}
+            disabled={busy}
             onChange={onInputChange}
         />
     </div>);

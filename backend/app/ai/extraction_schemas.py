@@ -20,6 +20,7 @@ DOCUMENT_FIELDS = {
     'income': [
         'full_name',
         'income_amount',
+        'monthly_income',
         'income_period',
         'document_number',
         'issuer',
@@ -42,11 +43,13 @@ DOCUMENT_FIELDS = {
 
 def expected_fields(document_type: str):
     key = (document_type or '').lower()
-    if key == 'marksheet':
+    if key in ('marksheet', 'academic', 'academic_marksheet'):
         key = 'education'
-    if key == 'address':
+    if key in ('address', 'address_proof'):
         key = 'residence'
     for group, fields in DOCUMENT_FIELDS.items():
         if group != 'default' and group in key:
             return fields
     return DOCUMENT_FIELDS['default']
+
+CLASSIFICATION_FIELDS = ['full_name', 'date_of_birth', 'gender', 'income_amount', 'monthly_income', 'institution', 'address']

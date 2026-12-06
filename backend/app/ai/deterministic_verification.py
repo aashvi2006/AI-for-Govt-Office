@@ -5,13 +5,16 @@ from decimal import Decimal, InvalidOperation
 from difflib import SequenceMatcher
 
 ALIASES = {
-    'full_name': {'full_name', 'name', 'applicant_name', 'citizen_name', 'account_holder'},
-    'date_of_birth': {'date_of_birth', 'dob', 'birth_date'},
-    'address': {'address', 'residential_address', 'current_address', 'permanent_address'},
+    'full_name': {'full_name', 'name', 'applicant_name', 'citizen_name', 'account_holder', 'student_name', 'candidate_name', 'holder_name', 'beneficiary_name', 'name_of_student', 'name_of_applicant', 'name_of_candidate', 'name_of_holder', 'name_of_the_student', 'name_of_the_applicant', 'name_of_the_candidate', 'name_of_citizen', 'name_of_beneficiary', 'name_of_the_holder'},
+    'date_of_birth': {'date_of_birth', 'dob', 'd_o_b', 'birth_date', 'birthdate', 'dateofbirth'},
+    'address': {'address', 'residential_address', 'current_address', 'permanent_address', 'postal_address', 'home_address', 'present_address', 'correspondence_address', 'mailing_address', 'residence_address', 'address_of_applicant'},
+    'gender': {'gender', 'sex'},
+    'institution': {'institution', 'institution_name', 'school', 'school_name', 'college', 'college_name', 'university', 'university_name', 'institute', 'institute_name', 'educational_institution', 'name_of_school', 'name_of_college', 'name_of_university', 'name_of_institution', 'name_of_the_school', 'name_of_the_college', 'name_of_the_university', 'name_of_the_institution'},
     'document_number': {'document_number', 'id_number'},
     'aadhaar_number': {'aadhaar_number', 'aadhaar', 'aadhar_number', 'aadhar'},
     'pan_number': {'pan_number', 'pan'},
-    'income_amount': {'income_amount', 'annual_income', 'income', 'annual_family_income', 'family_income'},
+    'income_amount': {'income_amount', 'annual_income', 'income', 'annual_family_income', 'family_income', 'total_income', 'annual_household_income', 'income_per_annum'},
+    'monthly_income': {'monthly_income', 'monthly_salary', 'income_per_month', 'monthly_family_income', 'monthly_household_income'},
     'issue_date': {'issue_date', 'date_of_issue', 'certificate_issue_date', 'income_certificate_issue_date'},
     'account_number': {'account_number', 'bank_account_number'},
     'ifsc': {'ifsc', 'ifsc_code'},
@@ -36,7 +39,9 @@ def normalize(value, field):
     s = unicodedata.normalize('NFKC', str(value)).strip().casefold()
     if not s:
         return None
-    if field in {'full_name', 'address'}:
+    if field == 'gender':
+        return {'m': 'male', 'f': 'female', 'पुरुष': 'male', 'महिला': 'female'}.get(s, s)
+    if field in {'full_name', 'address', 'institution'}:
         return ' '.join(''.join(c if c.isalnum() or unicodedata.category(c).startswith('M') else ' ' for c in s).split())
     if field in {'date_of_birth', 'issue_date', 'expiry_date'}:
         for fmt in ('%Y-%m-%d', '%d/%m/%Y', '%d-%m-%Y', '%d.%m.%Y', '%d %B %Y', '%d %b %Y'):
@@ -45,7 +50,7 @@ def normalize(value, field):
             except ValueError:
                 pass
         return None
-    if field == 'income_amount':
+    if field in ('income_amount', 'monthly_income'):
         s = re.sub(r'^(?:₹|inr|rs\.?)\s*', '', s).replace(',', '').strip()
         s = re.sub(r'\s*/-$', '', s).strip()
         try:
@@ -70,6 +75,7 @@ def compare_sources(form_data, document_reports, confidence_threshold=0.65):
                 'value': str(value),
                 'normalized': n
             })
+    seen_facts = set()
     for doc in document_reports or []:
         if doc.get('classification') and doc['classification'].get('status') != 'match':
             continue
@@ -84,13 +90,19 @@ def compare_sources(form_data, document_reports, confidence_threshold=0.65):
             confidence = detail.get('confidence')
             if confidence is not None and float(confidence) < confidence_threshold:
                 continue
+            source = ('content:' + doc['_contentHash']) if doc.get('_contentHash') else doc.get('documentId') or f'document_{len(sources)}'
+            normalized = normalize(value, c)
+            fact = (source, c, normalized)
+            if fact in seen_facts:
+                continue
+            seen_facts.add(fact)
             sources.append({
-                'source': doc.get('documentId') or f'document_{len(sources)}',
+                'source': source,
                 'sourceLabel': doc.get('documentType', 'document'),
                 'label': key,
                 'field': c,
                 'value': str(value),
-                'normalized': normalize(value, c),
+                'normalized': normalized,
                 'documentId': doc.get('documentId')
             })
     groups = {}

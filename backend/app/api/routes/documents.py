@@ -1,5 +1,3 @@
-import os
-import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form, Request
@@ -10,6 +8,7 @@ from app.db.database import get_db
 from app.models.models import Application, Document, AuditLog, Requirement
 from app.core.config import settings
 from app.core.workflow import ensure_document_editable, ensure_mutable
+from app.core.document_slots import attach_document
 from app.core.dependencies import current_user, role_required
 from app.schemas.schemas import InspectIn
 from app.ai.document_validator import validate_document, DocumentValidationError, MAX_FILE_BYTES
@@ -135,77 +134,12 @@ async def upload(
     except DocumentValidationError as exc:
         raise HTTPException(400, str(exc)) from exc
 
-    # Detect exact duplicates within this application using hashes of previously stored
-    # documents. This avoids a schema migration for this initial hardening stage.
-    for existing in db.query(Document).filter(
-        Document.application_id == a.id,
-        Document.requirement_id != requirementId
-    ).all():
-        try:
-            with open(existing.file_path, "rb") as prior:
-                if __import__("hashlib").sha256(prior.read()).hexdigest() == file_hash:
-                    raise HTTPException(
-                        409,
-                        "An identical document is already uploaded to this application"
-                    )
-        except HTTPException:
-            raise
-        except OSError:
-            continue
-
-    os.makedirs(settings.upload_dir, exist_ok=True)
-    ext = Path(file.filename or "").suffix.lower()
-    name = f"{uuid.uuid4()}{ext}"
-    path = os.path.join(settings.upload_dir, name)
-    with open(path, "xb") as stored_file:
-        stored_file.write(content)
-
-    replaced_paths = []
-    try:
-        d = Document(
-            application_id=a.id,
-            requirement_id=requirementId,
-            document_type=documentType,
-            title=title.strip() or requirement.title,
-            file_name=file.filename or name,
-            file_path=path,
-            file_size_bytes=len(content),
-            mime_type=detected_mime,
-            status="pending",
-        )
-        db.add(d)
-        db.flush()
-        replaced = db.query(Document).filter(
-            Document.application_id == a.id,
-            Document.requirement_id == requirementId,
-            Document.id != d.id
-        ).all()
-        replaced_paths = [old.file_path for old in replaced]
-        for old in replaced:
-            db.delete(old)
-        db.add(AuditLog(
-            actor_id=user.id,
-            action="DOCUMENT_UPLOADED",
-            target_type="document",
-            target_id=str(d.id),
-            details=f"{d.file_name};sha256={file_hash}",
-        ))
-        db.commit()
-        db.refresh(d)
-        # Remove replaced files only after the new upload and DB transaction succeed.
-        for old_path in replaced_paths:
-            try:
-                os.remove(old_path)
-            except OSError:
-                pass
-        return out(d)
-    except Exception:
-        db.rollback()
-        try:
-            os.remove(path)
-        except OSError:
-            pass
-        raise
+    # Identical bytes can fulfil distinct requirements. Each slot is checked
+    # independently by the classification pipeline; replacing a slot keeps one row.
+    d = attach_document(db, a, requirement, user, content, file.filename or 'document',
+                        detected_mime, settings.upload_dir, 'DOCUMENT_UPLOADED',
+                        f'sha256={file_hash}')
+    return out(d)
 
 
 @router.get("/{did}/file")

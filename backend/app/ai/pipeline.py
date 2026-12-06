@@ -1,6 +1,6 @@
 """Document processing pipeline with Phase 12 bounded hash-based caching and telemetry."""
 import time
-from app.ai.classification import classify
+from app.ai.classification import classify, classify_extracted
 from app.ai.vault_review import review_document
 from app.ai.ocr_v2 import process_document
 from app.ai.extraction_v2 import extract_structured_v2, PROMPT_VERSION
@@ -38,6 +38,7 @@ def run_document_pipeline(document, api_key=None, model='gemini-3.5-flash-lite')
             extract_elapsed = (time.perf_counter()-t)*1000
             if extraction.get("status") == "validated":
                 put_extraction_cache(ekey, extraction)
+        classification = classify_extracted(text, document.document_type, extraction.get('field_details', {}))
         ai_failed = extraction.get('status') != 'validated'
         for detail in extraction.get('field_details', {}).values():
             detail['pages'] = [pg['page'] for pg in ocr.get('pages', []) if detail.get('evidence') and detail['evidence'] in pg.get('text', '')]

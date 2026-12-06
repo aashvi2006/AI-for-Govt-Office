@@ -22,19 +22,19 @@ export function UploadDocuments() {
     const [loading, setLoading] = useState(true);
     const [verifying, setVerifying] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    useEffect(() => {
-        let active = true;
-        void apiClient.get<WalletItem[]>('/wallet').then(r => {
-            if (active)
-                setWallet(r.data);
-        }).catch(err => {
-            if (active)
-                setError(getErrorMessage(err, 'Unable to load saved wallet documents. You can still upload a new file.'));
-        });
-        return () => {
-            active = false;
-        };
+    const refreshWallet = useCallback(async () => {
+        const response = await apiClient.get<WalletItem[]>('/wallet');
+        setWallet(response.data);
     }, []);
+    useEffect(() => {
+        void refreshWallet().catch(err => setError(getErrorMessage(err, 'Unable to load vault documents. You can still upload a new file.')));
+    }, [refreshWallet]);
+    const scanning = wallet.some(w => ['queued', 'running'].includes(w.scanStatus));
+    useEffect(() => {
+        if (!scanning) return;
+        const timer = window.setInterval(() => { void refreshWallet().catch(() => undefined); }, 2500);
+        return () => window.clearInterval(timer);
+    }, [scanning, refreshWallet]);
     const refreshData = useCallback(async () => {
         if (!applicationId)
             return;
@@ -166,36 +166,35 @@ export function UploadDocuments() {
         {error && <div className="alert alert-danger small">{error}</div>}
         {requirements.map((req) => {
             const existingDoc = application.documents.find((d) => d.requirementId === req.id);
-            return (<div key={req.id}>
-            {!existingDoc && wallet.filter(w => w.compatibleTypes?.includes(req.documentType)).map(w => <button
-                key={w.id}
-                className="btn btn-outline-primary btn-sm mb-2"
-                disabled={reusing || verifying}
-                onClick={async () => {
-                    if (!window.confirm(`Reuse ${w.fileName} for this application? A copy will be shared with its reviewing officer.`))
-                        return;
-                    setReusing(true);
-                    setError(null);
-                    try {
-                        await apiClient.post(`/wallet/${w.id}/reuse`, { applicationId: application.id, requirementId: req.id, consent: true });
-                        await refreshData();
-                    }
-                    catch (err) {
-                        setError(getErrorMessage(err, 'Reuse failed. Check the requirement or upload a new document.'));
-                    }
-                    finally {
-                        setReusing(false);
-                    }
-                }}
-            >Reuse from vault: {w.fileName}</button>)}
-            <DocumentUpload
+            const eligible = wallet.filter(w => {
+                const formats = req.acceptedFormats.map(f => f.toLowerCase().replace(/^\./, ''));
+                const ext = w.fileName.split('.').pop()?.toLowerCase() || '';
+                const accepted = formats.includes(ext) || (['jpg', 'jpeg'].includes(ext) && formats.includes('jpg'));
+                return w.compatibleTypes?.includes(req.documentType) && accepted &&
+                    (w.fileSizeBytes == null || w.fileSizeBytes <= req.maxSizeMb * 1024 * 1024);
+            });
+            return <DocumentUpload
                 key={req.id}
                 requirement={req}
                 existingDocument={existingDoc}
                 onUpload={handleUpload}
                 onRemove={handleRemove}
-            />
-        </div>);
+                disabled={reusing || verifying}
+                vaultOptions={eligible}
+                vaultScanning={scanning}
+                onRefreshVault={refreshWallet}
+                onReuse={async (walletId) => {
+                    setReusing(true);
+                    setError(null);
+                    try {
+                        await apiClient.post(`/wallet/${walletId}/reuse`, { applicationId: application.id, requirementId: req.id, consent: true });
+                        await refreshData();
+                    } finally {
+                        setReusing(false);
+                    }
+                }}
+            />;
+
         })}
         <div className="js-card p-3 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3 mt-4">
             <div className="small text-secondary">
@@ -213,7 +212,7 @@ export function UploadDocuments() {
                     type="button"
                     className="btn btn-gov-primary px-4"
                     onClick={() => void handleRunVerification()}
-                    disabled={verifying}
+                    disabled={verifying || reusing}
                 >
                     {verifying ? (<LoadingSpinner compact message="Running AI Verification..."/>) : (<>
                 <i className="bi bi-stars me-2"/>

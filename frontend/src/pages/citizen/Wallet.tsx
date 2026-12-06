@@ -7,6 +7,7 @@ export interface WalletItem {
     id: string;
     documentType: string;
     fileName: string;
+    fileSizeBytes?: number;
     reviewedAt: string | null;
     sourceDocumentId: string | null;
     officerReviewed: boolean;

@@ -8,7 +8,7 @@ from datetime import datetime, timezone, timedelta
 from sqlalchemy.exc import IntegrityError
 from app.models.vault_scan import VaultScan
 from app.models.models import now
-from app.ai.classification import classify
+from app.ai.classification import eligible_for_requirement
 from app.ai.document_validator import MAX_FILE_BYTES
 from pydantic import BaseModel
 from typing import Literal
@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.core.dependencies import role_required
 from app.core.workflow import ensure_document_editable
+from app.core.document_slots import attach_document
 from app.core.config import settings
 from app.models.models import Application, Document, Requirement, AuditLog
 from app.models.wallet import WalletDocument
@@ -55,12 +56,17 @@ def public(item, db):
             status = 'failed'
     effective_type = item.document_type if reviewed else predicted or 'unknown'
     requirements = db.query(Requirement.document_type).distinct().all()
+    classification = report.get('classification') or {}
+    # Legacy scans must be rerun to establish field-based compatibility.
+    def matches(requirement):
+        return (reviewed and compatible_type(effective_type, requirement)) or (status in ('completed', 'review_required') and eligible_for_requirement(classification, requirement))
     return {
         'id': item.id, 'documentType': effective_type, 'fileName': item.file_name,
+        'fileSizeBytes': item.file_size_bytes,
         'reviewedAt': item.reviewed_at.isoformat() if reviewed else None,
         'sourceDocumentId': item.source_document_id or None, 'active': item.active,
         'officerReviewed': reviewed, 'scanStatus': status, 'report': report,
-        'compatibleTypes': [r[0] for r in requirements if compatible_type(effective_type, r[0])]
+        'compatibleTypes': [r[0] for r in requirements if matches(r[0])]
             if reviewed or status in ('completed', 'review_required') else []
     }
 
@@ -232,8 +238,6 @@ def reuse(wid: str, data: ReuseRequest, db: Session=Depends(get_db), user=Depend
     req = db.get(Requirement, data.requirementId)
     if not req or req.service_id != a.service_id or req.document_type not in public(item, db)['compatibleTypes']:
         raise HTTPException(400, 'Wallet document does not match this requirement')
-    if db.query(Document).filter_by(application_id=a.id, requirement_id=req.id).first():
-        raise HTTPException(409, 'Remove existing document before reuse')
     content = read_safe(item.file_path)
     if sha256(content).hexdigest() != item.sha256:
         raise HTTPException(409, 'Document integrity check failed')
@@ -248,37 +252,9 @@ def reuse(wid: str, data: ReuseRequest, db: Session=Depends(get_db), user=Depend
         validate_document(content, item.file_name, item.mime_type)
     except DocumentValidationError as exc:
         raise HTTPException(400, str(exc)) from exc
-    for existing in db.query(Document).filter_by(application_id=a.id).all():
-        if sha256(read_safe(existing.file_path)).hexdigest() == item.sha256:
-            raise HTTPException(409, 'Identical document already uploaded')
-    path = store(content, item.file_name)
-    try:
-        d = Document(
-            application_id=a.id,
-            requirement_id=req.id,
-            document_type=req.document_type,
-            title=req.title,
-            file_name=item.file_name,
-            file_path=str(path),
-            file_size_bytes=len(content),
-            mime_type=item.mime_type,
-            status='pending'
-        )
-        db.add(d)
-        db.flush()
-        db.add(AuditLog(
-            actor_id=user.id,
-            action='WALLET_REUSED',
-            target_type='application',
-            target_id=a.id,
-            details=f'Consent to reuse wallet item {item.id}; new officer review required'
-        ))
-        db.commit()
-        db.refresh(d)
-    except Exception:
-        db.rollback()
-        path.unlink(missing_ok=True)
-        raise
+    d = attach_document(db, a, req, user, content, item.file_name, item.mime_type,
+                        settings.upload_dir, 'WALLET_REUSED',
+                        f'Application {a.id}; requirement {req.id}; consent to reuse wallet item {item.id}; new officer review required')
     return out(d)
 
 @router.delete('/{wid}')

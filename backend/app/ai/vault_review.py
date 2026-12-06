@@ -4,8 +4,9 @@ import re
 from decimal import Decimal, InvalidOperation
 from app.ai.deterministic_verification import normalize
 from app.ai.extraction_schemas import expected_fields
+from app.ai.field_aliases import valid_value
 
-CORE_FIELDS = {'income': ('income_amount', 'issue_date'), 'identity': ('full_name',),
+CORE_FIELDS = {'income': ('full_name', 'income_amount'), 'identity': ('full_name', 'date_of_birth', 'gender'),
                'aadhaar': ('full_name', 'aadhaar_number'), 'pan': ('full_name', 'pan_number'),
                'education': ('full_name', 'institution'), 'residence': ('full_name', 'address'),
                'caste': ('full_name', 'category'), 'bank': ('account_holder',)}
@@ -22,23 +23,33 @@ def review_document(result):
     elif classification.get('status') == 'mismatch':
         add('document_type', 'review', 'Detected document type differs from the requested type.')
     else:
-        add('document_type', 'passed', 'Document type detected from readable text.')
+        matched = classification.get('matched_categories', [])
+        add('document_type', 'passed', ('Field rules satisfied: '+', '.join(matched)+'.' if matched else 'Document type detected from readable text.'))
     if result.get('ocr_status') != 'completed':
         add('ocr', 'processing_failed', 'Some or all text could not be read. Try a clearer scan.')
     if result.get('extraction_status') != 'validated':
         add('extraction', 'processing_failed', 'AI extraction incomplete. Retry before relying on these details.')
     for flag in result.get('ocr_flags', []):
-        add('quality', 'review', str(flag).replace('_', ' ').capitalize())
+        # Image-quality heuristics are not a failed classification when the
+        # required evidence is legible. Actual OCR failures stay blocking.
+        informational = flag in {'LOW_RESOLUTION', 'LOW_CONTRAST', 'TOO_DARK', 'TOO_BRIGHT', 'SPARSE_TEXT'} and bool(classification.get('matched_categories')) and result.get('ocr_status') == 'completed' and result.get('extraction_status') == 'validated'
+        add('quality', 'info' if informational else 'review', str(flag).replace('_', ' ').capitalize())
+    core = CORE_FIELDS.get(predicted, ())
+    if predicted == 'income' and classification.get('matched_rules', {}).get('income') == ['full_name', 'monthly_income']:
+        core = ('full_name', 'monthly_income')
+        add('income_period', 'info', 'Monthly income is not annual income; no annual amount has been inferred.')
     for field in sorted(set(expected_fields(predicted or 'default')) | set(details)):
         detail = details.get(field) or {}
         value = detail.get('value')
         if not value or not detail.get('evidence_valid'):
-            add(field, 'missing' if field in CORE_FIELDS.get(predicted, ()) else 'not_checked', 'No evidence-backed value found.')
+            add(field, 'missing' if field in core else 'not_checked', 'No evidence-backed value found.')
             continue
         problem = None
         confidence = detail.get('confidence')
         if isinstance(confidence, (int, float)) and confidence < 0.65:
             problem = 'Low extraction confidence; compare this value against the original.'
+        if field == 'gender' and not valid_value(field, value):
+            problem = 'Gender value could not be interpreted.'
         if field in ('date_of_birth', 'issue_date', 'expiry_date'):
             normalized = normalize(value, field)
             if not normalized:
@@ -47,7 +58,7 @@ def review_document(result):
                 problem = 'Date is in the future; check the original.'
             elif field == 'expiry_date' and normalized < date.today().isoformat():
                 problem = 'Document may have expired.'
-        elif field == 'income_amount':
+        elif field in ('income_amount', 'monthly_income'):
             try:
                 n = Decimal(normalize(value, field) or 'NaN')
                 if not n.is_finite() or n < 0: problem = 'Income must be a non-negative number.'

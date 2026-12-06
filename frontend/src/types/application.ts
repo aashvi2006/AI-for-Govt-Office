@@ -39,7 +39,7 @@ export interface AIVerificationReport {
 export interface VerificationDocumentReport {
     documentId: string;
     documentType?: string;
-    classification?: { predicted?: string | null; evidence?: string[]; status?: string };
+    classification?: { predicted?: string | null; evidence?: string[]; status?: string; matched_categories?: string[]; matched_rules?: Record<string, string[]>; missing_rule_fields?: Record<string, string[]>; supported_types?: string[] };
     feedback?: Array<{ field: string; status: string; message: string }>;
     ocrEngine?: string;
     ocrStatus?: string;

@@ -140,6 +140,7 @@ def verify(aid: str, db: Session, user, job=None):
             'promptVersion': result.get('prompt_version'),
             'modelVersion': result.get('model_version'),
             'documentHashPrefix': result.get('document_hash_prefix'),
+            '_contentHash': result.get('document_hash'),
             'ocrLatencyMs': result.get('ocr_latency_ms'),
             'extractionLatencyMs': result.get('extraction_latency_ms'),
             'feedback': result.get('feedback', []),
@@ -163,6 +164,9 @@ def verify(aid: str, db: Session, user, job=None):
             })
     findings.extend(run_rules(a.form_data or {}, rules))
     consistency_findings, consistency, consistency_meta = compare_sources(a.form_data or {}, doc_reports)
+    # Internal full hashes identify identical copies without exposing them in reports.
+    for doc in doc_reports:
+        doc.pop('_contentHash', None)
     findings.extend(consistency_findings)
     for finding in findings:
         finding.setdefault('findingId', str(uuid.uuid4()))
