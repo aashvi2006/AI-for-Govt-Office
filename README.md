@@ -1,1019 +1,237 @@
-# JanSahayak AI — Hackathon release candidate
-
-**Start here: [Hackathon setup, deployment and demo guide](HACKATHON.md).**
-
-The current package uses a production-build frontend, a private API proxy, persistent Docker volumes and a consent-based document wallet. Earlier development notes below may describe superseded commands.
-
-
 # JanSahayak AI
 
-An AI-powered government service application and document verification platform designed to simplify public service delivery, reduce manual verification workload, and improve transparency between citizens and government officials.
+**Apply once. Reuse with consent. Verify faster.**
 
-## Project Overview
+JanSahayak AI is a hackathon prototype for AI-assisted government service delivery. It reduces repeated document uploads and manual screening by combining a personal document vault, OCR, Gemini-powered extraction, evidence-backed classification, configurable verification rules and human officer review.
 
-JanSahayak AI provides a unified digital platform where citizens can apply for government services, upload supporting documents, and track their application status.
+> AI assists; officers decide. This is not an official government service or a certificate-authentication system. Use fictional documents only.
 
-The platform uses Artificial Intelligence (AI) and Optical Character Recognition (OCR) to extract information from documents, identify inconsistencies, and assist government officers during application verification.
+## Problem and solution
 
-AI assists the verification process. The final decision remains with the authorized government officer.
+Citizens repeatedly prove the same facts across services, while officers manually check applications, documents and eligibility rules. JanSahayak provides a guided application workflow, reusable citizen-controlled documents, and structured findings that officers can inspect instead of starting from scratch.
 
----
+## Features
 
-## Key Features
+| Citizen | Officer | Administrator |
+|---|---|---|
+| Registration and role-based sign-in | Assigned application queue | User and officer management |
+| Service discovery and catalogue-grounded assistant | Original document preview | Service catalogue configuration |
+| Personal document vault with direct upload and automatic scanning | Extracted fields and supporting evidence | Document requirements and verification rules |
+| OCR text, detected categories and field-level feedback | Verification history and review findings | Application monitoring and audit logs |
+| Vault selection or direct upload for application requirements | Individual document verification | Analytics and officer reassignment API |
+| Same document across compatible categories | Approve, reject or request additional information | |
+| AI autofill suggestions, confirmation and status tracking | Human final decision with remarks | |
 
-### Citizen Portal
+English/Hindi assistance and browser-dependent voice input and text-to-speech are available; full interface localization and accessibility testing remain outstanding.
 
-- Citizen registration and authentication.
-- Browse available government services.
-- Submit government service applications.
-- Upload supporting documents.
-- View document requirements.
-- Track application status.
-- View verification findings where permitted.
-- Respond to requests for additional information.
+## Document intelligence
 
-### Officer Portal
+The pipeline validates file formats, signatures, size and readability; extracts embedded PDF text or uses Tesseract OCR; uses Gemini for structured extraction; and grounds accepted fields in available document evidence. Explicitly labelled OCR values can supplement omitted AI fields. Processing errors and uncertain information are surfaced rather than silently passed.
 
-- Review submitted applications.
-- Inspect uploaded documents.
-- Review AI-extracted information.
-- Identify missing or inconsistent information.
-- Review verification results.
-- Approve or reject applications.
-- Request additional information from citizens.
+### Classification rules
 
-### Admin Portal
+| Category | Required evidence-backed fields |
+|---|---|
+| Identity proof | Name, date of birth, gender |
+| Income proof | Name, income |
+| Academic marksheet | Citizen/student name, institution |
+| Address proof | Name, address |
 
-- Administrative dashboard.
-- User and role management.
-- Government service management.
-- Document requirement configuration.
-- Verification rule configuration.
-- Application monitoring.
-- Audit and activity tracking.
+Aliases include DOB / D.O.B., sex / gender, applicant / student / candidate name, school / college / university name, and residential / permanent address. Income and dates are normalized; monthly income is not treated as annual income. Other specialist document types may be recognized, but ambiguous or unsupported information requires review.
 
-### AI and Document Processing
+A single document may match multiple categories. For example, an identity card with name, DOB, gender and address can fill identity and address requirements. Duplicate copies are not treated as independent corroborating evidence. These rules establish field compatibility, not official authenticity or suitability for every service.
 
-- Optical Character Recognition using Tesseract.
-- PDF document processing using Poppler.
-- AI-powered structured information extraction using Google Gemini.
-- Document requirement verification.
-- Missing information detection.
-- Cross-document consistency checks.
-- Human-in-the-loop verification.
+### Document vault
 
-### Authentication and Security
+Citizens upload documents before starting an application, consent to AI processing, inspect OCR text and field feedback, and select compatible files from the vault when completing an application. Scans run through the worker, with status reporting and retry controls. Existing scans can be rerun after classification updates. Revoking future reuse does not erase copies already attached to applications. AI screening is distinct from officer verification.
 
-- JWT-based authentication.
-- Password hashing using bcrypt.
-- Role-based access control.
-- Citizen, Officer, and Admin roles.
-- Automatic demo account creation.
-- Quick sign-in using actual backend authentication.
-- Protected API endpoints.
+## Architecture
 
----
+```mermaid
+flowchart TD
+    C[Citizen portal] --> F[React + TypeScript / Nginx]
+    O[Officer portal] --> F
+    A[Admin portal] --> F
+    F -->|REST / JWT| B[FastAPI]
+    B --> D[(SQLite + SQLAlchemy)]
+    B --> S[(Persistent document storage)]
+    B --> R[(Redis job broker)]
+    R --> W[Celery worker]
+    W --> S
+    W --> P[PDF text / Tesseract OCR]
+    P --> G[Gemini structured extraction]
+    G --> E[Evidence checks + field classification]
+    E --> V[Deterministic verification rules]
+    V --> D
+    D --> B
+    B -->|Reports and status| F
+```
 
-## Technology Stack
+The API and worker share database and upload volumes. The frontend uses the Nginx `/api` reverse proxy; production assets are built with TypeScript and Vite. Gemini is an external API, not a locally trained model.
+
+## Technology stack
 
 | Layer | Technology |
 |---|---|
-| Frontend | React |
-| Frontend Language | TypeScript |
-| Build Tool | Vite |
-| Backend | Python, FastAPI |
-| Database | SQLite |
-| ORM | SQLAlchemy |
-| Data Validation | Pydantic |
-| Authentication | JWT, bcrypt |
-| Artificial Intelligence | Google Gemini |
-| OCR | Tesseract OCR |
-| PDF Processing | Poppler |
-| Background Task Infrastructure | Celery |
-| Message Broker | Redis |
-| Containerization | Docker |
-| Container Orchestration | Docker Compose |
-| API Documentation | Swagger UI, OpenAPI |
+| Frontend | React, TypeScript, Vite, Bootstrap, Nginx |
+| Backend | Python 3.12, FastAPI, Pydantic, SQLAlchemy |
+| Data | SQLite, persistent Docker volumes |
+| AI / OCR | Google GenAI SDK, Gemini, Tesseract, pypdf, Poppler, Pillow |
+| Background processing | Celery, Redis |
+| Security | JWT, bcrypt, role and ownership checks |
+| Deployment / tests | Docker Compose, pytest |
 
----
+## Quick start (local demo)
 
-## System Architecture
+Prerequisites: Docker Desktop / Docker Engine with Compose v2, Python on the host for helper scripts, internet access and a Gemini API key. Node.js is only needed for a host-side frontend build.
 
-```mermaid
-flowchart TD
-    A[Citizen] --> D[React Frontend]
-    B[Government Officer] --> D
-    C[Administrator] --> D
-
-    D --> E[FastAPI Backend]
-
-    E --> F[Authentication and Authorization]
-    E --> G[Application Management]
-    E --> H[Document Management]
-    E --> I[Verification Engine]
-
-    H --> J[Tesseract OCR and Poppler]
-    J --> K[Google Gemini AI]
-    K --> I
-
-    F --> L[SQLAlchemy ORM]
-    G --> L
-    H --> L
-    I --> L
-
-    L --> M[(SQLite Database)]
-
-    E --> N[(Redis)]
-    N --> O[Celery Worker]
-
-    H --> P[Persistent Document Storage]
-```
-
-The frontend, backend, Redis, and Celery worker run inside Docker containers.
-
-SQLite is embedded within the backend application and does not require a separate database container.
-
-Google Gemini is accessed through an external API.
-
----
-
-## Application Workflow
-
-```mermaid
-flowchart TD
-    A[Citizen Registration or Login]
-    B[Select Government Service]
-    C[Complete Application Form]
-    D[Upload Supporting Documents]
-    E[OCR and AI Information Extraction]
-    F[Document Verification]
-    G[Officer Review]
-    H{Officer Decision}
-    I[Application Approved]
-    J[Application Rejected]
-    K[Additional Information Required]
-    L[Citizen Tracks Status]
-
-    A --> B
-    B --> C
-    C --> D
-    D --> E
-    E --> F
-    F --> G
-    G --> H
-    H --> I
-    H --> J
-    H --> K
-    K --> D
-    I --> L
-    J --> L
-```
-
----
-
-## Project Structure
-
-```text
-JanSahayak-AI/
-├── backend/
-│   ├── app/             # API, AI, models, workers, configuration
-│   ├── scripts/         # Setup, seeding and evaluation
-│   ├── tests/           # Backend tests
-│   ├── Dockerfile
-│   ├── requirements.txt
-│   └── .env.example
-├── frontend/
-│   ├── public/
-│   ├── src/             # Pages, components, services and types
-│   ├── Dockerfile
-│   ├── package.json
-│   └── .env.example
-├── data/phase13/       # Synthetic evaluation fixtures and report
-├── docs/
-│   ├── phases/         # Phase implementation notes
-│   ├── fixes/          # Historical bug-fix notes
-│   └── REPOSITORY_CLEANUP.md
-├── .env.example
-├── .gitignore
-├── docker-compose.yml
-├── docker-compose.backend.yml  # Compatibility entry point
-├── README.md
-└── README_DOCKER.md
-```
-
-The SQLite database is generated automatically during backend initialization.
-
-The `.venv` and `node_modules` directories on the host are optional. Docker maintains its own isolated runtime dependencies.
-
----
-
-## Prerequisites
-
-Before running the project, ensure that the following are available:
-
-- Docker Desktop or Docker Engine.
-- Docker Compose V2.
-- Git, if cloning the repository.
-- Google Gemini API key for AI-powered document extraction.
-- Internet connectivity for initial Docker image downloads and Gemini API requests.
-
-There is no requirement to install Python, Node.js, SQLite, Redis, Tesseract, or Celery separately on the host machine.
-
----
-
-## Installation and Setup
-
-### Step 1: Open the Project
-
-Clone the repository or extract the project into a local directory.
-
-Open a terminal in the project root containing `docker-compose.yml`.
-
-For example, on Windows:
+From the repository root:
 
 ```powershell
-cd "D:\AI for Govt Office"
+python scripts/setup_demo.py
 ```
 
-### Step 2: Configure Environment Variables
+This creates a local `.env` with a random JWT secret and demo accounts enabled, unless the file already exists. If it exists, inspect it rather than overwrite it. Set the following values in `.env`:
 
-Create a `.env` file in the project root using `.env.example` as a reference.
-
-On Windows PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Only run this command if a `.env` file does not already exist.
-
-Configure the following environment variables:
-
-```env
-# Application security
-JWT_SECRET=replace_with_a_long_random_secret
-
-# Google Gemini configuration
-GEMINI_API_KEY=your_gemini_api_key
+```dotenv
+# Keep the generated random JWT_SECRET; never publish it.
+GEMINI_API_KEY=your_api_key_here
 GEMINI_MODEL=gemini-3.5-flash-lite
-
-# Local demo accounts
 ENABLE_DEMO_ACCOUNTS=true
-
-# Default administrator configuration
-ADMIN_EMAIL=admin@jansahayak.com
-ADMIN_PASSWORD=admin123
+BIND_ADDRESS=127.0.0.1
 ```
 
-Replace the example JWT secret and Gemini API key with your actual values.
+The model above is the current repository configuration; availability depends on the API account. Never commit the actual key or `.env`.
 
-Do not commit the `.env` file to version control.
-
-PostgreSQL credentials are no longer required.
-
-### Step 3: Start Docker
-
-Ensure Docker Desktop or Docker Engine is running.
-
-Validate the Docker Compose configuration:
-
-```bash
+```powershell
 docker compose config --quiet
-```
-
-### Step 4: Build and Run the Application
-
-Run the entire project using a single command:
-
-```bash
 docker compose up --build -d
+docker compose ps
+python scripts/smoke_test.py
 ```
 
-Docker handles:
-
-- Backend image creation.
-- Frontend image creation.
-- Python dependency installation.
-- Node.js dependency installation.
-- OCR dependency installation.
-- Redis initialization.
-- SQLite database creation.
-- Database table initialization.
-- Demo service initialization.
-- Demo account creation.
-- Backend startup.
-- Celery worker startup.
-- Frontend startup.
-
-No manual database setup is required.
-
-### Step 5: Verify Container Status
-
-```bash
-docker compose ps -a
-```
-
-The following four core services should be running:
-
-| Service | Purpose |
+| Endpoint | URL |
 |---|---|
-| backend | FastAPI application and AI verification |
-| frontend | React web application |
-| redis | Message broker |
-| worker | Celery background task worker |
+| Web application | http://localhost:5173 |
+| Backend API | http://localhost:8000 |
+| Swagger / OpenAPI | http://localhost:8000/docs |
+| Health | http://localhost:8000/api/health |
 
----
-
-## Application URLs
-
-| Application | URL |
-|---|---|
-| Frontend | http://localhost:5173 |
-| Backend | http://localhost:8000 |
-| Swagger API Documentation | http://localhost:8000/docs |
-| ReDoc API Documentation | http://localhost:8000/redoc |
-| Backend Health Check | http://localhost:8000/api/health |
-
----
-
-## Default Demo Accounts
-
-When demo accounts are enabled, three accounts are automatically created during backend initialization.
+### Local demo accounts
 
 | Role | Email | Password |
 |---|---|---|
-| Administrator | admin@jansahayak.com | admin123 |
-| Citizen | citizen1@jansahayak.com | citizen1 |
-| Government Officer | officer1@jansahayak.com | officer1 |
+| Citizen | citizen1@jansahayak.com | `citizen1` |
+| Officer | officer1@jansahayak.com | `officer1` |
+| Admin | admin@jansahayak.com | `admin123` |
 
-These accounts are stored in the SQLite database.
+These are fixed local demo credentials. Existing passwords may differ because startup preserves accounts. Never expose the demo stack to the public internet.
 
-Passwords are hashed before being stored.
+## Suggested live demo
 
-The initialization script prevents duplicate demo accounts from being created during subsequent restarts.
+1. Sign in as a citizen or register a fictional citizen matching the sample documents.
+2. Ask the assistant for scholarship requirements and open the service catalogue.
+3. Upload an identity card, income certificate and marksheet to the personal vault. Wait for scans and inspect the extracted name, DOB, income, issue date and institution.
+4. Show identity/address multi-category classification using one compatible document.
+5. Create a scholarship application and choose documents from the vault rather than upload them again. Use the same document across compatible requirements where applicable.
+6. Run AI verification; inspect findings, review suggested values, and confirm submission.
+7. Sign in as the assigned officer, inspect the evidence and original documents, mark mandatory documents verified and issue a decision.
+8. Return to the citizen portal to show status. Demonstrate a second application reusing existing documents and then show the admin audit log.
 
-Existing account passwords are preserved during startup. Fixed demo credentials apply only when a demo account is first created.
+Use the separate `JanSahayak-demo-documents.zip` demo pack (if available) or the synthetic fixtures under `data/phase13/`. To demonstrate safe failure, use a missing-DOB identity document, a mismatched name or income above the configured service threshold.
 
-### Quick Sign-In
+## Verification results
 
-The frontend login page provides three quick sign-in options:
+Latest user-reported Docker test run (December 6, 2026):
 
-- Sign in as Citizen.
-- Sign in as Officer.
-- Sign in as Admin.
+- **114/114 backend tests passed**, zero failures, in **1.29 seconds**; two reported deprecation warnings.
+- Deployment smoke test passed: health, reverse proxy, demo sign-ins and role endpoints. `AI configured: True` indicates configuration is present, not a successful live Gemini request.
+- Tests cover field-based classification, aliases, income/date extraction, multi-category reuse, duplicate-evidence handling, validation, workflow guards and vault persistence.
 
-Each option uses the normal backend authentication API with the corresponding demo account credentials.
+No live AI accuracy, processing-time reduction, production security or complete browser end-to-end success is claimed from these tests. The full functional release checklist and live demo must still be completed on the final build.
 
-Quick sign-in does not bypass authentication or generate mock authentication tokens.
+### Run tests
 
-After successful authentication, users are redirected to their respective dashboards.
-
-Manual email and password authentication is also supported.
-
-### Disable Demo Accounts
-
-To disable demo account initialization and quick sign-in, configure:
-
-```env
-ENABLE_DEMO_ACCOUNTS=false
-```
-
-Rebuild and restart the application:
-
-```bash
-docker compose up --build -d
-```
-
-Disabling demo account creation does not automatically delete existing demo accounts.
-
-The default accounts and passwords are intended exclusively for local development and demonstrations. They must not be used in production.
-
----
-
-## Database
-
-JanSahayak AI uses SQLite with SQLAlchemy.
-
-Unlike PostgreSQL, SQLite does not require:
-
-- A separate database server.
-- A database container.
-- A database username.
-- A database password.
-- A database network connection.
-
-### Database Location
-
-The database is automatically created at:
-
-```text
-backend/data/jansahayak.db
-```
-
-Inside the Docker container, the database is accessible at:
-
-```text
-/app/data/jansahayak.db
-```
-
-The SQLAlchemy connection URL is:
-
-```text
-sqlite:////app/data/jansahayak.db
-```
-
-The database directory is mounted from the host machine into the backend container to preserve data across container restarts and rebuilds.
-
-### Database Tables
-
-| Table | Description |
-|---|---|
-| users | Citizen, Officer, and Admin accounts |
-| services | Available government services |
-| applications | Citizen service applications |
-| documents | Uploaded document metadata |
-| document_requirements | Required supporting documents |
-| eligibility_rules | Configured verification rules |
-| audit_logs | Application and user activity records |
-| verification_runs | Document verification sessions |
-| verification_checks | Individual verification findings |
-| extracted_fields | Information extracted from documents |
-
-### Viewing the Database
-
-The database can be inspected using:
-
-- DB Browser for SQLite.
-- SQLite Viewer extension for VS Code.
-- Python's built-in sqlite3 module.
-- SQLite command-line tools, if installed.
-
-Example query to view registered users:
-
-```sql
-SELECT id, email, role FROM users;
-```
-
-Example query to view available services:
-
-```sql
-SELECT * FROM services;
-```
-
-Example query to view submitted applications:
-
-```sql
-SELECT * FROM applications;
-```
-
-### Database Backup
-
-Stop the application before copying the database to ensure a consistent backup:
-
-```bash
-docker compose down
-```
-
-On Windows PowerShell:
+If pytest is missing in the container, install it for the test session (or include it in a development requirements file for repeatable builds):
 
 ```powershell
-Copy-Item .\backend\data\jansahayak.db .\jansahayak_backup.db
+docker compose exec backend python -m pip install pytest pytest-asyncio httpx
+docker compose exec backend python -m pytest -v
+python scripts/smoke_test.py
 ```
 
-Restart the application:
-
-```bash
-docker compose up -d
-```
-
-### Reset the Database
-
-WARNING: Resetting the database permanently deletes all registered users, applications, verification records, and other database information.
-
-Stop the application:
-
-```bash
-docker compose down
-```
-
-Delete the SQLite database using PowerShell:
+Host-side frontend build:
 
 ```powershell
-Remove-Item .\backend\data\jansahayak.db
+cd frontend
+npm ci
+npm run build
+cd ..
 ```
 
-Start the application again:
+### Troubleshooting
 
-```bash
-docker compose up --build -d
+```powershell
+docker compose logs --tail=100 backend worker frontend
+docker compose logs -f backend worker
 ```
 
-The backend should recreate the database, tables, demo services, and demo accounts.
+If Gemini returns a model-not-found error, check the configured model and API account access. After editing `.env`, recreate the backend and worker:
 
-Previously uploaded files may remain in persistent document storage but will no longer be associated with database records.
-
----
-
-## Dependency Management
-
-All runtime dependencies are managed by Docker.
-
-### Backend Dependencies
-
-Python dependencies are defined in:
-
-```text
-backend/requirements.txt
-```
-
-The backend Docker image installs dependencies into:
-
-```text
-/app/.venv/
-```
-
-The backend and Celery worker use the same backend image.
-
-### Frontend Dependencies
-
-Node.js dependencies are defined in:
-
-```text
-frontend/package.json
-frontend/package-lock.json
-```
-
-Dependencies are installed using npm inside the frontend Docker image.
-
-Container location:
-
-```text
-/app/node_modules/
-```
-
-### Optional Local Dependency Export
-
-For development purposes, the existing Docker dependency export services can be used to attempt to populate local dependency folders.
-
-Python:
-
-```bash
-docker compose --profile export-deps run --rm export-python
-```
-
-Node.js:
-
-```bash
-docker compose --profile export-deps run --rm export-node
-```
-
-Expected host locations:
-
-```text
-backend/.venv/
-frontend/node_modules/
-```
-
-These exported dependencies are Linux-based and may not be directly compatible with Windows.
-
-They are not required for Docker execution.
-
-Do not commit dependency directories to Git.
-
----
-
-## AI Verification Pipeline
-
-The document verification pipeline consists of the following stages:
-
-1. Document upload.
-2. File processing.
-3. OCR text extraction.
-4. AI-assisted structured information extraction.
-5. Document requirement verification.
-6. Cross-document consistency checking.
-7. Verification result generation.
-8. Government officer review.
-9. Final application decision.
-
-### Google Gemini
-
-Google Gemini assists with extracting and interpreting relevant information from uploaded documents.
-
-Configure the API key in the root `.env` file:
-
-```env
-GEMINI_API_KEY=your_api_key
-GEMINI_MODEL=gemini-3.5-flash-lite
-```
-
-Gemini requires internet connectivity and a valid API key.
-
-### Tesseract OCR
-
-Tesseract extracts text from supported images and scanned documents.
-
-It is installed inside the backend Docker image.
-
-The current OCR configuration primarily supports English documents.
-
-### Poppler
-
-Poppler supports PDF processing and conversion of PDF pages into images for OCR.
-
-It is installed automatically inside the backend Docker image.
-
-### Human-in-the-Loop Verification
-
-AI-generated findings are advisory.
-
-An authorized government officer remains responsible for reviewing documents and recording the final application decision.
-
-AI-generated inconsistencies must not be treated as conclusive evidence of fraud.
-
----
-
-## Background Task Infrastructure
-
-Redis and Celery provide infrastructure for background processing.
-
-Potential background tasks include:
-
-- Asynchronous document verification.
-- OCR processing.
-- AI extraction.
-- Application notifications.
-- Report generation.
-- Scheduled maintenance.
-
-The current verification pipeline remains primarily synchronous.
-
-The Celery worker infrastructure is available, but full asynchronous verification requires further implementation.
-
----
-
-## Useful Docker Commands
-
-### Start the Application
-
-```bash
-docker compose up --build -d
-```
-
-### Start with Live Logs
-
-```bash
-docker compose up --build
-```
-
-### Stop the Application
-
-```bash
-docker compose down
-```
-
-### Restart All Services
-
-```bash
-docker compose restart
-```
-
-### Check Container Status
-
-```bash
-docker compose ps -a
-```
-
-### View All Logs
-
-```bash
-docker compose logs -f
-```
-
-### View Backend Logs
-
-```bash
-docker compose logs -f backend
-```
-
-### View Frontend Logs
-
-```bash
-docker compose logs -f frontend
-```
-
-### View Worker Logs
-
-```bash
-docker compose logs -f worker
-```
-
-### View Redis Logs
-
-```bash
-docker compose logs -f redis
-```
-
-### Rebuild Backend
-
-```bash
-docker compose build backend
-docker compose up -d backend worker
-```
-
-### Rebuild Frontend
-
-```bash
-docker compose up --build -d frontend
-```
-
-### Rebuild Without Cache
-
-```bash
-docker compose build --no-cache
-docker compose up -d
-```
-
-### Open Backend Container Shell
-
-```bash
-docker compose exec backend sh
-```
-
-### Open Frontend Container Shell
-
-```bash
-docker compose exec frontend sh
-```
-
-### Remove Obsolete Containers
-
-```bash
-docker compose up --build -d --remove-orphans
-```
-
----
-
-## Troubleshooting
-
-### Docker Compose Environment Variable Error
-
-If Docker reports a missing required environment variable, verify that the root `.env` file exists and contains all required values.
-
-For example:
-
-```env
-ADMIN_EMAIL=admin@jansahayak.com
-ADMIN_PASSWORD=admin123
-ENABLE_DEMO_ACCOUNTS=true
-```
-
-Validate the configuration:
-
-```bash
-docker compose config --quiet
-```
-
-### Container Remains in Created State
-
-Check the service status:
-
-```bash
-docker compose ps -a
-```
-
-Attempt to start the services:
-
-```bash
-docker compose up -d
-```
-
-Inspect the startup error and container logs before modifying the configuration.
-
-### Celery Worker Fails to Start
-
-Inspect worker logs:
-
-```bash
-docker compose logs --tail=100 worker
-```
-
-Ensure the backend requirements include Celery with Redis support and the packaging dependency.
-
-Rebuild the backend image if dependencies were changed.
-
-### Login Returns HTTP 422
-
-Verify that:
-
-- The email address is valid.
-- All required login fields are provided.
-- The request payload matches the backend authentication schema.
-
-Use the default `.com` demo email addresses rather than `.local` addresses.
-
-### Login Returns HTTP 401
-
-Verify the email address and password.
-
-Check whether the account exists in the SQLite database.
-
-Inspect backend logs:
-
-```bash
-docker compose logs --tail=100 backend
-```
-
-### Demo Accounts Are Missing
-
-Ensure demo account creation is enabled:
-
-```env
-ENABLE_DEMO_ACCOUNTS=true
-```
-
-Recreate the backend container:
-
-```bash
-docker compose up --build -d --force-recreate backend
-```
-
-If necessary, run the initialization script manually:
-
-```bash
-docker compose exec backend python -m scripts.create_admin
-```
-
-### SQLite Database Is Locked
-
-SQLite supports concurrent reads but has limited concurrent write capacity.
-
-Close unnecessary database editing tools and allow active transactions to finish.
-
-Do not delete SQLite journal files while the application is running.
-
-Inspect backend and worker logs if the problem persists.
-
-### Old PostgreSQL Container Still Exists
-
-PostgreSQL is no longer required.
-
-Remove obsolete containers:
-
-```bash
-docker compose up --build -d --remove-orphans
-```
-
-This does not intentionally remove the old PostgreSQL data volume.
-
-### Gemini AI Is Not Working
-
-Verify:
-
-- The Gemini API key is valid.
-- The configured model is available.
-- Internet connectivity is working.
-- API quota has not been exhausted.
-- Backend logs do not contain API authentication errors.
-
-Recreate the backend after changing environment variables:
-
-```bash
+```powershell
 docker compose up -d --force-recreate backend worker
 ```
 
----
+To apply source updates:
 
-## Security Guidelines
+```powershell
+docker compose up -d --build backend worker frontend
+```
 
-- Never commit API keys or JWT secrets.
-- Never commit the `.env` file.
-- Never commit SQLite database files containing personal information.
-- Never use real citizen documents for demonstrations.
-- Use synthetic documents and sample application data.
-- Use strong passwords outside local demonstrations.
-- Disable demo account functionality before production deployment.
-- Remove existing default demo accounts before production deployment.
-- Restrict access according to user roles.
-- Validate uploaded files and enforce file size restrictions.
-- Protect stored documents and application records.
-- Treat AI-generated findings as advisory.
-- Maintain human oversight for final decisions.
+## Repository layout
 
----
+```text
+├── backend/
+│   ├── app/ai/          # OCR, extraction, classification, verification
+│   ├── app/api/routes/  # Authentication, applications, wallet, officer, admin
+│   ├── app/core/       # Security and workflow guards
+│   ├── app/models/     # Persistence models
+│   ├── app/workers/    # Celery tasks
+│   ├── scripts/        # Demo initialization and evaluation
+│   └── tests/          # Backend regression tests
+├── frontend/
+│   ├── src/            # Portals, components, services and types
+│   ├── nginx.conf
+│   └── Dockerfile
+├── data/phase13/       # Synthetic evaluation fixtures
+├── docs/              # Historical phase and fix notes
+├── scripts/           # Demo setup and smoke test
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+└── README.md
+```
 
-## Development Roadmap
+Older guides may describe the pre-vault workflow or older model defaults; use this README for the current demo path.
 
-### Phase 1: Core Infrastructure
+## Persistence and deployment safety
 
-- Docker-based application setup.
-- FastAPI backend.
-- React frontend.
-- SQLite and SQLAlchemy integration.
-- Redis and Celery infrastructure.
-- Automatic demo account initialization.
-- Role-based authentication.
+The SQLite database is located at `/app/data/jansahayak.db` in the `database_data` volume. Uploads and Redis use separate persistent volumes. Back up the database and document storage together with writers stopped. Normal `docker compose down` preserves named volumes; **never use `docker compose down -v` unless intentionally deleting data**.
 
-### Phase 2: Government Service Management
+For a non-demo environment, use a fresh stack, a unique JWT secret, `ENABLE_DEMO_ACCOUNTS=false`, and an administrator created with:
 
-- Government service catalogue.
-- Service-specific application forms.
-- Configurable document requirements.
-- Application submission.
-- Application status tracking.
+```powershell
+docker compose exec backend python -m scripts.provision_admin
+```
 
-### Phase 3: AI and Document Verification
+Disabling demo accounts does not remove previously seeded accounts. A remote deployment needs HTTPS, controlled access, appropriate secret management and a security review. Do not expose demo accounts or real citizen records through public tunnels. Exclude `.env`, database copies, uploads and secrets from version control.
 
-- OCR integration.
-- AI-powered structured information extraction.
-- Configurable verification rules.
-- Cross-document consistency checks.
-- Verification findings and explanations.
-- Improved document processing reliability.
+## Limitations and next steps
 
-### Phase 4: Officer and Admin Workflows
+- OCR and Gemini extraction can make errors; unsupported or conflicting values require human review.
+- Field compatibility is not proof of document authenticity. No authoritative government issuer integration or universal verified identity is claimed.
+- Full frontend, live provider, Celery failure recovery, cross-role authorization and end-to-end testing are required before release sign-off.
+- Production use needs encryption at rest, retention controls, identity proofing, database migrations, stronger operational monitoring and independent security/privacy assessment.
+- Assistant responses are catalogue-grounded; do not treat them as official government advice.
 
-- Officer review dashboard.
-- Application decision management.
-- Requests for additional information.
-- User management.
-- Service configuration.
-- Audit and activity tracking.
-
-### Phase 5: Future Enhancements
-
-- Fully asynchronous document verification.
-- Multilingual interface.
-- Regional language OCR.
-- Application notifications.
-- Intelligent citizen assistance chatbot.
-- Advanced document authenticity checks.
-- Application analytics and reporting.
-- Automated testing.
-- Production deployment.
-- Scalability and performance improvements.
-
----
-
-## Production Considerations
-
-The current Docker configuration is intended for development and hackathon demonstrations.
-
-Before production deployment, the following improvements should be considered:
-
-- Migration to a production-grade database such as PostgreSQL.
-- HTTPS and secure reverse proxy configuration.
-- Production frontend build and hosting.
-- Secure secret management.
-- Removal of default demo accounts.
-- Strong authentication and authorization policies.
-- Rate limiting.
-- Secure document storage.
-- Malware scanning for uploaded documents.
-- Database migrations and automated backups.
-- Monitoring and centralized logging.
-- Load testing.
-- Privacy and regulatory compliance.
-- Independent security assessment.
-
-SQLite is suitable for local development and small-scale demonstrations but may not be appropriate for high-concurrency government deployments.
-
----
-
-## Team Development Guidelines
-
-- Use Git branches for individual features.
-- Keep frontend, backend, and AI modules coordinated.
-- Maintain consistent API contracts.
-- Avoid committing secrets and generated dependencies.
-- Test changes before merging.
-- Preserve existing functionality when implementing new features.
-- Document significant architectural changes.
-- Use synthetic data for testing.
-- Perform regular end-to-end integration testing.
-
----
-
-## Project Objective
-
-JanSahayak AI aims to make government service applications more accessible, efficient, transparent, and easier to verify.
-
-By combining digital application management, document processing, artificial intelligence, and human oversight, the platform seeks to reduce repetitive administrative work while maintaining accountability in government decision-making.
-
----
-
-## Disclaimer
-
-JanSahayak AI is a development and demonstration project.
-
-It is not an official government portal and is not affiliated with any government authority unless explicitly authorized.
-
-AI-generated verification results are advisory and must not be considered final eligibility decisions, legal determinations, or conclusive evidence of document fraud.
-
----
-
-**JanSahayak AI — Simplifying Government Services Through Intelligent Assistance.**
-
-## Corrective implementation update
-
-See [corrective implementation and known limitations](docs/fixes/CORRECTIVE_IMPLEMENTATION.md). The verification endpoint now queues a background job; the citizen pre-check requires explicit confirmation before officer submission. Docker Compose must start the worker and Redis as well as the API. The measured synthetic OCR benchmark is in `data/phase13/actual_ocr_benchmark.json`. This development build is not end-to-end certified.
+**JanSahayak AI — a hackathon release candidate designed to make government applications less repetitive and more transparent.**
